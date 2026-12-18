@@ -1,0 +1,24 @@
+{
+  "name": "juice-shop-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cross-browser UI regression suite for OWASP Juice Shop",
+  "license": "MIT",
+  "scripts": {
+    "test": "bddgen && playwright test",
+    "test:ui-mode": "bddgen && playwright test --ui",
+    "report": "playwright show-report reports/html",
+    "typecheck": "tsc --noEmit",
+    "publish:xray": "node scripts/publish-xray.mjs"
+  },
+  "engines": {
+    "node": "22 - 26"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "playwright-bdd": "^10.0.0",
+    "typescript": "^6.0.3",
+    "yaml": "^2.9.1"
+  }
+}

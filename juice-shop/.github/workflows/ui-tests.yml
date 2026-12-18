@@ -1,0 +1,51 @@
+name: "UI Tests"
+on:
+  pull_request:
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ui-tests-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+env:
+  NODE_DEFAULT_VERSION: 24
+  NPM_VERSION: 11.19.1
+  NODE_OPTIONS: "--max_old_space_size=4096"
+jobs:
+  ui-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      XRAY_CLIENT_ID: ${{ secrets.XRAY_CLIENT_ID }}
+      XRAY_PROJECT_KEY: ${{ vars.XRAY_PROJECT_KEY }}
+    steps:
+      - name: "Check out Git repository"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+      - name: "Use Node.js"
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 #v7.0.0
+        with:
+          node-version: ${{ env.NODE_DEFAULT_VERSION }}
+      - name: "Install CLI tools"
+        run: npm install --global npm@${{ env.NPM_VERSION }}
+      - name: "Execute UI tests on Chromium, Firefox and WebKit"
+        timeout-minutes: 15
+        run: npm run test:ui
+      - name: "Upload HTML report, screenshots and traces"
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a #v7.0.1
+        with:
+          name: ui-test-report
+          path: e2e/reports/
+          retention-days: 14
+      - name: "Publish results to Xray"
+        if: ${{ !cancelled() && env.XRAY_CLIENT_ID != '' && env.XRAY_PROJECT_KEY != '' }}
+        env:
+          XRAY_CLIENT_SECRET: ${{ secrets.XRAY_CLIENT_SECRET }}
+          XRAY_TEST_PLAN_KEY: ${{ vars.XRAY_TEST_PLAN_KEY }}
+          XRAY_BASE_URL: ${{ vars.XRAY_BASE_URL }}
+        run: npm --prefix e2e run publish:xray
+      - name: "Warn that results were not published"
+        if: ${{ !cancelled() && (env.XRAY_CLIENT_ID == '' || env.XRAY_PROJECT_KEY == '') }}
+        run: echo "::warning title=Xray::Results were not published. Set XRAY_CLIENT_ID, XRAY_CLIENT_SECRET and XRAY_PROJECT_KEY. Pull requests from forks never receive secrets."

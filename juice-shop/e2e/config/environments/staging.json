@@ -1,0 +1,8 @@
+{
+  "baseURL": "",
+  "startsShop": false,
+  "reusesRunningShop": true,
+  "workers": 2,
+  "retries": 1,
+  "timeouts": { "test": 90000, "expect": 20000, "action": 20000, "navigation": 45000, "startup": 0 }
+}

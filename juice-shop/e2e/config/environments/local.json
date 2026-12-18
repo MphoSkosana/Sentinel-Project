@@ -1,0 +1,8 @@
+{
+  "baseURL": "http://localhost:3000",
+  "startsShop": true,
+  "reusesRunningShop": true,
+  "workers": "50%",
+  "retries": 0,
+  "timeouts": { "test": 60000, "expect": 10000, "action": 15000, "navigation": 30000, "startup": 120000 }
+}

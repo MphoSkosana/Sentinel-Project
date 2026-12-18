@@ -1,0 +1,15 @@
+{
+  "risks": {
+    "PR-01": { "summary": "New customers cannot register", "ws1Risks": ["R-01"], "requirementKey": "" },
+    "PR-02": { "summary": "Registration accepts invalid or duplicate data", "ws1Risks": ["R-02", "R-03"], "requirementKey": "" },
+    "PR-03": { "summary": "Customers cannot log in, or login reveals who has an account", "ws1Risks": ["R-05", "R-06"], "requirementKey": "" },
+    "PR-04": { "summary": "Protected pages open without the right session or role", "ws1Risks": ["R-07"], "requirementKey": "" },
+    "PR-05": { "summary": "Customers cannot find products or see wrong product details", "ws1Risks": [], "requirementKey": "" },
+    "PR-06": { "summary": "Basket holds the wrong items, quantities or totals", "ws1Risks": [], "requirementKey": "" },
+    "PR-07": { "summary": "Customers cannot complete checkout", "ws1Risks": [], "requirementKey": "" },
+    "PR-08": { "summary": "Customers are charged the wrong amount", "ws1Risks": [], "requirementKey": "" },
+    "PR-09": { "summary": "Account data is lost or wrong: password, addresses, orders", "ws1Risks": [], "requirementKey": "" },
+    "PR-10": { "summary": "Customer content is lost, or runs as code in the page", "ws1Risks": ["R-04"], "requirementKey": "" }
+  },
+  "testKeys": {}
+}
