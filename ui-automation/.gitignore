@@ -1,0 +1,9 @@
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+.features-gen/
+reports/
+# personal overrides, never committed (may hold credentials)
+env/*.local.env
+.env
