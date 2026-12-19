@@ -1,0 +1,23 @@
+{
+  "name": "sentinel-ui-automation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WS2 Playwright + TypeScript UI automation for the URG Web Store (OWASP Juice Shop)",
+  "scripts": {
+    "bddgen": "bddgen",
+    "test": "bddgen && playwright test",
+    "test:ui": "playwright test --grep-invert @bdd",
+    "test:bdd": "bddgen && playwright test --grep @bdd",
+    "test:chromium": "bddgen && playwright test --project=chromium --project=chromium-bdd",
+    "test:headed": "bddgen && playwright test --headed --project=chromium",
+    "report": "playwright show-report",
+    "typecheck": "bddgen && tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.8",
+    "dotenv": "16.6.1",
+    "playwright-bdd": "10.0.0",
+    "typescript": "5.9.3"
+  }
+}

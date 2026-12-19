@@ -1,0 +1,80 @@
+name: UI tests (Playwright)
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 1 * * *'   # nightly, 03:17 South African time
+  workflow_dispatch:
+
+concurrency:
+  group: ui-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ui-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      juice-shop:
+        image: bkimminich/juice-shop:v20.5.0   # keep in step with the version the cohort pinned
+        ports:
+          - 3000:3000
+    defaults:
+      run:
+        working-directory: ui-automation
+    env:
+      CI: 'true'
+      TEST_ENV: ci
+      XRAY_CLIENT_ID: ${{ secrets.XRAY_CLIENT_ID }}
+      XRAY_CLIENT_SECRET: ${{ secrets.XRAY_CLIENT_SECRET }}
+      XRAY_PROJECT_KEY: ${{ vars.XRAY_PROJECT_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui-automation/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install browsers (Chromium, Firefox, WebKit) with Linux dependencies
+        run: npx playwright install --with-deps
+
+      - name: Wait for Juice Shop
+        run: timeout 120 bash -c 'until curl -sf http://localhost:3000/rest/admin/application-version; do sleep 2; done'
+
+      - name: Run UI + BDD suite on all browsers
+        run: npm test
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ github.run_number }}
+          path: ui-automation/playwright-report
+          retention-days: 30
+
+      - name: Upload raw results (JUnit + JSON, used for the flakiness report)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ github.run_number }}
+          path: |
+            ui-automation/reports
+            ui-automation/test-results
+          retention-days: 30
+
+      - name: Publish results to Xray Cloud
+        if: always() && env.XRAY_CLIENT_ID != ''
+        run: |
+          token=$(curl -sf -H 'Content-Type: application/json' -X POST \
+            --data "{\"client_id\":\"$XRAY_CLIENT_ID\",\"client_secret\":\"$XRAY_CLIENT_SECRET\"}" \
+            https://xray.cloud.getxray.app/api/v2/authenticate | tr -d '"')
+          curl -sf -H "Authorization: Bearer $token" -H 'Content-Type: text/xml' \
+            --data @reports/junit.xml \
+            "https://xray.cloud.getxray.app/api/v2/import/execution/junit?projectKey=$XRAY_PROJECT_KEY"

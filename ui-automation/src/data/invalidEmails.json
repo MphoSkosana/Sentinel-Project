@@ -1,0 +1,7 @@
+[
+  { "case": "missing @ symbol", "email": "tester.urg.test", "tc": "TC-REG-007" },
+  { "case": "missing domain", "email": "tester@", "tc": "TC-REG-008" },
+  { "case": "missing local part", "email": "@urg.test", "tc": "TC-REG-009" },
+  { "case": "two @ symbols", "email": "tester@@urg.test", "tc": "TC-REG-010" },
+  { "case": "special characters only", "email": "!#$%&*()", "tc": "TC-REG-012" }
+]
