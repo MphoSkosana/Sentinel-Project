@@ -1,0 +1,12 @@
+{
+  "name": "sentinel-api-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WS3 API tests for the URG Web Store (OWASP Juice Shop)",
+  "scripts": {
+    "newman": "newman run postman/URG-Web-Store.postman_collection.json -e postman/local.postman_environment.json --reporters cli,junit --reporter-junit-export reports/newman-junit.xml"
+  },
+  "devDependencies": {
+    "newman": "6.2.3"
+  }
+}
