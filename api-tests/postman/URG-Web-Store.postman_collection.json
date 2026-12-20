@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "59dfdc41-a650-426e-bee7-6e4db9521654",
+    "_postman_id": "5a7b2021-ec82-47e7-8d53-e385592860b0",
     "name": "URG Web Store API (Juice Shop v20.5.0)",
     "description": "WS3 endpoint inventory as a runnable collection. Run the folders in order: 'Registration and login' creates a fresh user and stores its token, which every later request uses.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -59,6 +59,40 @@
                 "rest",
                 "admin",
                 "application-version"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Get application configuration",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has a config object\", () => pm.expect(pm.response.json().config).to.be.an(\"object\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rest/admin/application-configuration",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rest",
+                "admin",
+                "application-configuration"
               ]
             },
             "description": "",
@@ -158,6 +192,55 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"passwordRepeat\": \"{{password}}\",\n  \"securityQuestion\": {\n    \"id\": \"{{securityQuestionId}}\"\n  },\n  \"securityAnswer\": \"Durban\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Save security answer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const a = pm.response.json().data;",
+                  "pm.test(\"Answer is linked to the new user\", () => pm.expect(a.UserId).to.eql(Number(pm.environment.get(\"userId\"))));",
+                  "pm.test(\"Answer is not stored in plain text\", () => pm.expect(a.answer).to.not.eql(\"Durban\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/SecurityAnswers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "SecurityAnswers"
+              ]
+            },
+            "description": "Sent by the registration page straight after POST /api/Users.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"UserId\": \"{{userId}}\",\n  \"answer\": \"Durban\",\n  \"SecurityQuestionId\": \"{{securityQuestionId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -452,6 +535,36 @@
                 }
               }
             }
+          }
+        },
+        {
+          "name": "List stock quantities",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Each entry has a stock quantity\", () => pm.response.json().data.forEach(q => pm.expect(q.quantity).to.be.a(\"number\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Quantitys",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Quantitys"
+              ]
+            },
+            "description": ""
           }
         },
         {
