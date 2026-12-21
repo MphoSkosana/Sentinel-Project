@@ -1,0 +1,21 @@
+{
+  "name": "sentinel-api-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WS3 API tests for the URG Web Store (OWASP Juice Shop): Postman/Newman collection and a code-based Playwright API suite",
+  "scripts": {
+    "test": "playwright test",
+    "newman": "newman run postman/URG-Web-Store.postman_collection.json -e postman/local.postman_environment.json --reporters cli,junit --reporter-junit-export reports/newman-junit.xml",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.8",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "dotenv": "16.6.1",
+    "newman": "6.2.3",
+    "typescript": "5.9.3"
+  }
+}
