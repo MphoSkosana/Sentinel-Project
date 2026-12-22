@@ -1,7 +1,7 @@
 # WS4 results and candidate defects
 
 **Build:** My Demo App RN v1.3.0 · **Device:** Android 12 emulator, Pixel 3a profile · **CI run #4**, 22 Dec 2026
-**Result: 20 tests, 17 passed, 3 failed.** The same 3 tests failed for the same reasons in runs #3 and #4. All 3
+**Result: 20 tests, 17 passed, 3 failed.** The same 3 tests failed for the same reasons in runs #3, #4 and #5. All 3
 failures are **candidate product defects**, not test problems. The tester must reproduce each one by hand before
 logging it.
 

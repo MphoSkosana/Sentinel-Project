@@ -30,16 +30,20 @@ Method (`scripts/cold-start.mjs`): `am force-stop` → 2 s settle → `am start 
 |---|---|---|---|---|---|---|---|
 | CI run #3 · 22 Dec, 09:18 UTC | 10 | 997 ms | 1,077 ms | 1,080 ms | 1,161 ms | 1,173 ms | 54 ms |
 | CI run #4 · 22 Dec, 09:28 UTC | 10 | 1,140 ms | 1,207 ms | 1,237 ms | 1,335 ms | 1,363 ms | 72 ms |
+| CI run #5 · 22 Dec, 09:39 UTC | 10 | 931 ms | 991 ms | 994 ms | 1,042 ms | 1,064 ms | 39 ms |
+| **All 30 starts** | 30 | **931 ms** | **1,080 ms** | **1,104 ms** | **1,244 ms** | **1,363 ms** | 116 ms |
 
 Raw values (ms), run #3: 1070, 1173, 997, 1007, 1161, 1088, 1101, 1083, 1042, 1077
 Raw values (ms), run #4: 1239, 1335, 1308, 1207, 1205, 1244, 1140, 1363, 1175, 1158
+Raw values (ms), run #5: 975, 1002, 931, 991, 976, 1042, 1064, 997, 1018, 945
 
-**Verdict vs benchmark:** p90 1.2–1.3 s is well under the 5 s "excessive" line. **Against NFR-08: open until its
+**Verdict vs benchmark:** p90 of all 30 starts is 1,244 ms (about 1.2 s), well under the 5 s "excessive" line. **Against NFR-08: open until its
 number is known.**
 
 **Read with care:**
-- The two sessions differ by about 12% (median 1,077 vs 1,207 ms) on identical settings. That is host noise on
-  a shared CI machine. So a difference of less than about 15% between builds is not a real change.
+- The three sessions differ by up to 22% (median 991 vs 1,207 ms) on identical settings and the same build. That
+  is host noise on a shared CI machine. So, on CI emulators, a change of less than about 25% between builds is
+  not evidence of a real change. Compare medians over several sessions, not single runs.
 - An emulator on a server CPU is not a real phone. Before go-live, repeat on one real mid-range phone (tier T2).
 - `TotalTime` ends at the first frame. React Native draws the catalogue a moment later, so a user sees the
   products slightly after this.
@@ -52,8 +56,9 @@ Method (`scripts/resource-sample.mjs`): once a second, CPU from `/proc/<pid>/sta
 |---|---|---|
 | CI run #3 | 39.7 → **145.9** → 138.8 MB (132.5) | 36.3 / 78.7 / 124.4 % |
 | CI run #4 | 72.1 → **145.3** → 138.6 MB (131.2) | 40.5 / 75.7 / 133.6 % |
+| CI run #5 | 17.8 → **148.2** → 137.4 MB (129.4) | 30.1 / 71.6 / 96.5 % |
 
-Observations: memory settles at about 130–145 MB with no upward trend within a session (each test clears the
+Observations: memory settles at about 130–148 MB with no upward trend within a session (each test clears the
 app, so this is not a soak test). CPU peaks above 100% of one core during start-up and screen changes, which
 is normal for a React Native app (JS thread + UI thread).
 
