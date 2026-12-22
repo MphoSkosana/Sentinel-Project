@@ -1,0 +1,134 @@
+name: Mobile tests (WebdriverIO, Android emulator)
+
+on:
+  pull_request:
+    paths:
+      - 'mobile-automation/**'
+      - '.github/workflows/mobile-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'mobile-automation/**'
+      - '.github/workflows/mobile-tests.yml'
+  schedule:
+    - cron: '37 1 * * *'   # nightly, 03:37 South African time
+  workflow_dispatch:
+
+concurrency:
+  group: mobile-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Emulated mid-range phone (see docs/device-matrix.md). Change here, not in the steps.
+  API_LEVEL: 31
+  AVD_PROFILE: pixel_3a
+  AVD_RAM: 2048M
+  AVD_CORES: 2
+  DEVICE_LABEL: pixel3a-api31
+  # NFR08_COLD_START_MS: 2000   # set once NFR-08's number is confirmed (docs/mobile-performance.md)
+
+jobs:
+  android-emulator:
+    runs-on: ubuntu-latest   # Linux runners expose KVM, which the x86_64 emulator needs
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile-automation
+    env:
+      CI: 'true'
+      TEST_ENV: ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile-automation/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies (WebdriverIO, Appium, UiAutomator2 driver)
+        run: npm ci
+
+      - name: Download the pinned app build
+        run: npm run app:download
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Enable KVM for the emulator
+        working-directory: .
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Cache the emulator image and snapshot
+        uses: actions/cache@v4
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ env.API_LEVEL }}-${{ env.AVD_PROFILE }}-${{ env.AVD_RAM }}
+
+      - name: Create emulator snapshot (only when not cached)
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ env.AVD_PROFILE }}
+          ram-size: ${{ env.AVD_RAM }}
+          cores: ${{ env.AVD_CORES }}
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "Emulator snapshot created for the cache."
+
+      - name: Run suite, sample CPU/memory, measure cold start x10
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ env.AVD_PROFILE }}
+          ram-size: ${{ env.AVD_RAM }}
+          cores: ${{ env.AVD_CORES }}
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          emulator-boot-timeout: 900
+          working-directory: mobile-automation
+          script: bash scripts/ci-android.sh
+
+      - name: Upload reports, screenshots and measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-results-${{ github.run_number }}
+          path: |
+            mobile-automation/reports
+            mobile-automation/results
+          retention-days: 30
+
+      - name: Publish JUnit summary
+        if: always()
+        working-directory: .
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import glob, xml.etree.ElementTree as ET
+          t = f = s = 0
+          for p in glob.glob('mobile-automation/reports/junit/*.xml'):
+              r = ET.parse(p).getroot()
+              for ts in ([r] if r.tag == 'testsuite' else r.iter('testsuite')):
+                  t += int(ts.get('tests', 0)); f += int(ts.get('failures', 0)) + int(ts.get('errors', 0)); s += int(ts.get('skipped', 0))
+          print(f"### Mobile suite (Android emulator)\n\n{t} tests, {t - f - s} passed, {f} failed, {s} skipped")
+          PY
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat mobile-automation/results/resources-ci-suite.log mobile-automation/results/cold-start-*.json 2>/dev/null | head -60 >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

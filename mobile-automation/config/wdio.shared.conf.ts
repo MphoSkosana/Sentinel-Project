@@ -1,0 +1,48 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { ENV } from './env';
+
+/** Settings shared by the Android and iOS runs. Platform files only add capabilities. */
+export const sharedConfig: Omit<WebdriverIO.Config, 'capabilities'> = {
+  runner: 'local',
+  specs: ['../test/specs/**/*.spec.ts'],
+  maxInstances: 1, // one emulator / simulator per run
+  logLevel: 'warn',
+  bail: 0,
+  waitforTimeout: 15_000, // explicit waits only; never sleep
+  connectionRetryTimeout: 180_000,
+  connectionRetryCount: 1,
+  framework: 'mocha',
+  mochaOpts: { ui: 'bdd', timeout: 180_000 },
+  services: [
+    [
+      'appium',
+      {
+        args: { relaxedSecurity: true, log: path.join(ENV.reportsDir, 'appium.log') },
+      },
+    ],
+  ],
+  reporters: [
+    'spec',
+    [
+      'junit',
+      {
+        outputDir: path.join(ENV.reportsDir, 'junit'),
+        outputFileFormat: (o: { cid: string }) => `mobile-${o.cid}.xml`,
+      },
+    ],
+  ],
+
+  onPrepare() {
+    fs.mkdirSync(path.join(ENV.reportsDir, 'screenshots'), { recursive: true });
+  },
+
+  /** Screenshot + page source on every failure (the mobile equivalent of a trace). */
+  async afterTest(test, _context, { passed }) {
+    if (passed) return;
+    const name = `${test.parent} - ${test.title}`.replace(/[^\w.-]+/g, '_').slice(0, 120);
+    const dir = path.join(ENV.reportsDir, 'screenshots');
+    await browser.saveScreenshot(path.join(dir, `${name}.png`));
+    fs.writeFileSync(path.join(dir, `${name}.xml`), await browser.getPageSource());
+  },
+};
