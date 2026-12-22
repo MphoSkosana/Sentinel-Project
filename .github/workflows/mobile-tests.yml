@@ -5,8 +5,7 @@ on:
     paths:
       - 'mobile-automation/**'
       - '.github/workflows/mobile-tests.yml'
-  push:
-    branches: [main]
+  push:            # any branch, so work-in-progress branches get an emulator run too
     paths:
       - 'mobile-automation/**'
       - '.github/workflows/mobile-tests.yml'
