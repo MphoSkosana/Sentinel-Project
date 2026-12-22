@@ -3,3 +3,4 @@ apps/
 reports/
 results/
 env/*.local.env
+.appium/

@@ -9,6 +9,9 @@ for (const file of [`env/${envName}.local.env`, `env/${envName}.env`]) {
   if (fs.existsSync(full)) dotenv.config({ path: full });
 }
 
+// Appium finds the drivers installed by scripts/install-drivers.mjs here.
+process.env.APPIUM_HOME ??= path.join(root, '.appium');
+
 export const APP_ID = 'com.saucelabs.mydemoapp.rn';
 export const APP_ACTIVITY = '.MainActivity';
 export const ENV = {
