@@ -43,6 +43,11 @@ export const sharedConfig: Omit<WebdriverIO.Config, 'capabilities'> = {
     const name = `${test.parent} - ${test.title}`.replace(/[^\w.-]+/g, '_').slice(0, 120);
     const dir = path.join(ENV.reportsDir, 'screenshots');
     await browser.saveScreenshot(path.join(dir, `${name}.png`));
-    fs.writeFileSync(path.join(dir, `${name}.xml`), await browser.getPageSource());
+    const source = await browser.getPageSource();
+    fs.writeFileSync(path.join(dir, `${name}.xml`), source);
+    // Compact "what was on screen" list in the log, so a failure can be read without downloading artifacts.
+    const seen = [...source.matchAll(/(?:content-desc|text|name|label)="([^"]+)"/g)].map((m) => m[1]);
+    const activity = driver.isAndroid ? await driver.getCurrentActivity().catch(() => '?') : '';
+    console.log(`[on screen at failure] ${activity} :: ${[...new Set(seen)].slice(0, 80).join(' | ')}`);
   },
 };

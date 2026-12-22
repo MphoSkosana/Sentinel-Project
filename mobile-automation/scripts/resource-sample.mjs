@@ -27,7 +27,12 @@ process.on('SIGINT', () => (stop = true));
 process.on('SIGTERM', () => (stop = true));
 let prev;
 for (let t = 0; t < seconds && !stop; t++) {
-  const pid = shell(`pidof ${APP_ID}`);
+  let pid = '';
+  try {
+    pid = shell(`pidof ${APP_ID}`);
+  } catch {
+    pid = ''; // pidof exits 1 while the app is not running (between tests)
+  }
   if (!pid) {
     prev = undefined;
     rows.push({ t, pid: '', cpuPct: '', pssMb: '' });

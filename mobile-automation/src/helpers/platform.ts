@@ -24,11 +24,29 @@ export async function appIsInForeground(): Promise<boolean> {
   return state === 4;
 }
 
+/** Scrolls the current screen until the exact text is on screen (what a user would do). */
+export async function scrollToText(text: string): Promise<void> {
+  if (driver.isAndroid) {
+    // Finding a UiScrollable selector performs the scroll; not finding it is not an error here.
+    await $(
+      `android=new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().text(${JSON.stringify(text)}))`,
+    )
+      .isExisting()
+      .catch(() => false);
+  } else {
+    await driver.execute('mobile: scroll', { direction: 'down', predicateString: `label == ${JSON.stringify(text)}` }).catch(() => undefined);
+  }
+}
+
 /** Reads the text of an element on both platforms. */
 export async function textOf(el: ChainablePromiseElement | WebdriverIO.Element): Promise<string> {
   const e = (await el) as WebdriverIO.Element;
-  if (driver.isAndroid) return e.getText();
-  return (await e.getAttribute('label')) ?? '';
+  if (!driver.isAndroid) return (await e.getAttribute('label')) ?? '';
+  const own = await e.getText();
+  if (own) return own;
+  // RN wraps many labels in an accessible <View>: the text lives in a child TextView.
+  const child = e.$('android.widget.TextView');
+  return (await child.isExisting()) ? child.getText() : '';
 }
 
 /** Clean app data and start fresh, so every test is independent (no shared login or cart). */
@@ -69,9 +87,12 @@ export async function nativeAlertMessage(): Promise<string> {
   if (driver.isAndroid) {
     const msg = $('android=new UiSelector().resourceId("android:id/message")');
     const title = $('android=new UiSelector().resourceId("android:id/alertTitle")');
-    await title.waitForExist({ timeout: 10_000 }).catch(() => undefined);
-    if (await msg.isExisting()) return msg.getText();
-    return title.getText();
+    await driver.waitUntil(async () => (await msg.isExisting()) || (await title.isExisting()), {
+      timeoutMsg: 'no native alert appeared',
+    });
+    // Alert.alert('text') with no message puts the text in the title.
+    const message = (await msg.isExisting()) ? await msg.getText() : '';
+    return message || ((await title.isExisting()) ? title.getText() : '');
   }
   await driver.waitUntil(async () => (await driver.getAlertText().catch(() => null)) !== null);
   return driver.getAlertText();

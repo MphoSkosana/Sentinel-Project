@@ -1,5 +1,5 @@
 import { BaseScreen } from './BaseScreen';
-import { byId, byText } from '../helpers/platform';
+import { byId, byText, scrollToText } from '../helpers/platform';
 
 async function fill(label: string, value: string): Promise<void> {
   const field = byId(`${label} input field`);
@@ -34,6 +34,7 @@ class CheckoutAddressScreen extends BaseScreen {
   }
 
   async waitForError(message: string): Promise<void> {
+    await scrollToText(message);
     await byText(message).waitForDisplayed();
   }
 }
@@ -62,6 +63,7 @@ class ReviewOrderScreen extends BaseScreen {
   }
 
   async showsText(text: string): Promise<boolean> {
+    await scrollToText(text);
     return byText(text).isDisplayed();
   }
 
