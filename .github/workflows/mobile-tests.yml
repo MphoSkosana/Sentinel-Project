@@ -65,8 +65,10 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Cache the emulator image and snapshot
-        uses: actions/cache@v4
+      # restore + explicit save: plain actions/cache only saves when the whole job passes,
+      # and this job is red while product defects are open, so the snapshot was never cached.
+      - name: Restore the emulator image and snapshot
+        uses: actions/cache/restore@v4
         id: avd-cache
         with:
           path: |
@@ -88,6 +90,15 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: false
           script: echo "Emulator snapshot created for the cache."
+
+      - name: Save the emulator snapshot to the cache
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: ${{ steps.avd-cache.outputs.cache-primary-key }}
 
       - name: Run suite, sample CPU/memory, measure cold start x10
         uses: reactivecircus/android-emulator-runner@v2
