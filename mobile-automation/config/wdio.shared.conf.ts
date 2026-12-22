@@ -49,5 +49,16 @@ export const sharedConfig: Omit<WebdriverIO.Config, 'capabilities'> = {
     const seen = [...source.matchAll(/(?:content-desc|text|name|label)="([^"]+)"/g)].map((m) => m[1]);
     const activity = driver.isAndroid ? await driver.getCurrentActivity().catch(() => '?') : '';
     console.log(`[on screen at failure] ${activity} :: ${[...new Set(seen)].slice(0, 80).join(' | ')}`);
+    if (driver.isAndroid) {
+      // If the app crashed, the Android crash buffer holds the stack trace: keep it as defect evidence.
+      const crash = (await driver
+        .execute('mobile: shell', { command: 'logcat', args: ['-b', 'crash', '-d', '-t', '40'] })
+        .catch(() => '')) as string;
+      if (crash.trim()) {
+        fs.writeFileSync(path.join(dir, `${name}.crash.txt`), crash);
+        console.log(`[crash log at failure]\n${crash.split('\n').slice(0, 25).join('\n')}`);
+      }
+      await driver.execute('mobile: shell', { command: 'logcat', args: ['-b', 'crash', '-c'] }).catch(() => undefined);
+    }
   },
 };

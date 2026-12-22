@@ -33,9 +33,10 @@ class CatalogScreen extends BaseScreen {
 
   async sortBy(option: SortOption): Promise<void> {
     await byId('sort button').click();
-    await byId('sort modal').waitForDisplayed();
+    // The modal's own container is not exposed to accessibility, so wait on the option itself.
+    await byId(option).waitForDisplayed();
     await byId(option).click();
-    await byId('sort modal').waitForDisplayed({ reverse: true });
+    await byId(option).waitForDisplayed({ reverse: true });
   }
 }
 
