@@ -39,7 +39,10 @@ logging it.
 ### D-M2: Opening a cart link that names an unknown product crashes the app
 - **Test:** MOB-20 · **Risk:** MR-08 · **Area:** Basket / deep links
 - **Steps:** with the app installed, open the link `mydemoapprn://cart/id=999&amount=1`, for example:
-  `adb shell am start -a android.intent.action.VIEW -d "mydemoapprn://cart/id=999&amount=1"`.
+  `adb shell am force-stop com.saucelabs.mydemoapp.rn` then
+  `adb shell "am start -W -a android.intent.action.VIEW -d 'mydemoapprn://cart/id=999&amount=1' com.saucelabs.mydemoapp.rn"`
+  (the inner single quotes matter: without them the phone's shell treats `&` as "run in background" and
+  drops `&amount=1`).
 - **Expected:** the cart opens (empty, or with a "product not available" message) and the app keeps running.
   This is how the product-details link already behaves (MOB-19 passes).
 - **Actual:** the app crashes to the home screen.
