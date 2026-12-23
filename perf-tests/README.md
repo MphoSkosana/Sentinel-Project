@@ -88,8 +88,10 @@ The test plan, scripts, profiles and documents in this folder were drafted with 
 - Running the smoke profile against a local Juice Shop v20.5.0: all 31 steps ran and all checks passed.
 - Running the load and stress profiles against a local Docker container, which gave the reference results in the report.
 
-During those runs two problems were found and fixed:
+During those runs four problems were found and fixed:
 - Repeated API calls were silently not sent because of JMeter's cache manager.
 - Empty spike groups kept the test running for 5 minutes after it should have ended.
+- No `Accept-Encoding` header was sent, so 4× more data was downloaded than a browser would download.
+- All users started a new session at the very end of the test and were cut off mid-request. This caused "Socket closed" errors and 3.5 s outliers in the last minute.
 
 The workload model calculations were checked by hand.

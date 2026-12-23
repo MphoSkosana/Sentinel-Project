@@ -50,7 +50,7 @@ Right-click **Test Plan** → Add → **Config Element**:
 |---|---|---|
 | **User Defined Variables** | `HOST` = `${__P(host,localhost)}`, `PORT` = `${__P(port,3000)}`, `PROTOCOL` = `${__P(protocol,http)}` | `__P(name,default)` reads a property, so you can point the plan at another host with `-Jhost=...` without editing it |
 | **HTTP Request Defaults** | Protocol `${PROTOCOL}`, Server `${HOST}`, Port `${PORT}`. Advanced tab: Implementation HttpClient4, connect timeout 10000, response timeout 30000 | Samplers then only need the path |
-| **HTTP Header Manager** | `Content-Type: application/json`, `Accept: application/json, text/plain, */*` | The Juice Shop API speaks JSON |
+| **HTTP Header Manager** | `Content-Type: application/json`, `Accept: application/json, text/plain, */*`, `Accept-Encoding: gzip, deflate` | The Juice Shop API speaks JSON. Browsers always ask for compressed responses: without this header, every visitor downloads `main.js` at 1.27 MB instead of 0.32 MB |
 | **HTTP Cookie Manager** | Tick *Clear cookies each iteration* | Every session is a new visitor |
 
 > **Watch out for the HTTP Cache Manager.** Put it **only under the home page request**, not at plan level. Juice Shop API responses carry only an ETag. JMeter then treats them as fresh and, for a repeated call in the same session, **sends nothing and records no sample** (the default `cache_manager.cached_resource_mode=RETURN_NO_SAMPLE`). Your second "view basket" call would quietly vanish from the results. We hit this bug and fixed it.
@@ -143,7 +143,9 @@ They are used in the checkout body:
 
 **Pacing** (one session per user every 330 s):
 - **First step:** a Flow Control Action (pause 0) with a **JSR223 PreProcessor**: `vars.put('iterStart', String.valueOf(System.currentTimeMillis()))`.
-- **Last step:** a Flow Control Action with duration `${pacingWait}` and a JSR223 PreProcessor that computes `max(0, 330000 - elapsed time)`. In the ready plan it also never waits past the end of the test.
+- **Last step:** a Flow Control Action with duration `${pacingWait}` and a JSR223 PreProcessor that computes `max(0, 330000 - elapsed time)`.
+
+> **End of the test.** If the next session would not fit before the end, the ready plan waits out the remaining time and then calls `ctx.getThread().stop()`. Without this, every user starts a new session at the same moment as the test ends and JMeter cuts them off mid-request. We saw this as a burst of "Socket closed" errors and 3.5 s home page times in the last minute, which are not real problems in the system.
 
 ### 3.7 Spike groups (NFR-04)
 

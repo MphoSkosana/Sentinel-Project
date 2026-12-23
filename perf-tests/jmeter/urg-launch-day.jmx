@@ -418,7 +418,13 @@ long start = Long.parseLong(props.getProperty('TESTSTART.MS', String.valueOf(now
 boolean spike = ctx.getThreadGroup().getName().startsWith('SPIKE')
 long end = spike ? start + 1000L * (Long.parseLong(props.getProperty('spikeDelay', '300')) + Long.parseLong(props.getProperty('spikeRamp', '60')) + Long.parseLong(props.getProperty('spikeHold', '240')))
                  : start + 1000L * Long.parseLong(props.getProperty('duration', '1800'))
-vars.put('pacingWait', String.valueOf(Math.max(0L, Math.min(wait, end - now))))</stringProp>
+if (now + wait &gt;= end) {
+  // the next session would not fit before the end of the test: wait out the time, then stop this user
+  // (otherwise every user starts a new session at the same moment and is cut off mid-request)
+  wait = end - now
+  ctx.getThread().stop()
+}
+vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </JSR223PreProcessor>
 <hashTree>
 </hashTree>
@@ -744,7 +750,13 @@ long start = Long.parseLong(props.getProperty('TESTSTART.MS', String.valueOf(now
 boolean spike = ctx.getThreadGroup().getName().startsWith('SPIKE')
 long end = spike ? start + 1000L * (Long.parseLong(props.getProperty('spikeDelay', '300')) + Long.parseLong(props.getProperty('spikeRamp', '60')) + Long.parseLong(props.getProperty('spikeHold', '240')))
                  : start + 1000L * Long.parseLong(props.getProperty('duration', '1800'))
-vars.put('pacingWait', String.valueOf(Math.max(0L, Math.min(wait, end - now))))</stringProp>
+if (now + wait &gt;= end) {
+  // the next session would not fit before the end of the test: wait out the time, then stop this user
+  // (otherwise every user starts a new session at the same moment and is cut off mid-request)
+  wait = end - now
+  ctx.getThread().stop()
+}
+vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </JSR223PreProcessor>
 <hashTree>
 </hashTree>
@@ -1198,7 +1210,13 @@ long start = Long.parseLong(props.getProperty('TESTSTART.MS', String.valueOf(now
 boolean spike = ctx.getThreadGroup().getName().startsWith('SPIKE')
 long end = spike ? start + 1000L * (Long.parseLong(props.getProperty('spikeDelay', '300')) + Long.parseLong(props.getProperty('spikeRamp', '60')) + Long.parseLong(props.getProperty('spikeHold', '240')))
                  : start + 1000L * Long.parseLong(props.getProperty('duration', '1800'))
-vars.put('pacingWait', String.valueOf(Math.max(0L, Math.min(wait, end - now))))</stringProp>
+if (now + wait &gt;= end) {
+  // the next session would not fit before the end of the test: wait out the time, then stop this user
+  // (otherwise every user starts a new session at the same moment and is cut off mid-request)
+  wait = end - now
+  ctx.getThread().stop()
+}
+vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </JSR223PreProcessor>
 <hashTree>
 </hashTree>
@@ -1833,7 +1851,13 @@ long start = Long.parseLong(props.getProperty('TESTSTART.MS', String.valueOf(now
 boolean spike = ctx.getThreadGroup().getName().startsWith('SPIKE')
 long end = spike ? start + 1000L * (Long.parseLong(props.getProperty('spikeDelay', '300')) + Long.parseLong(props.getProperty('spikeRamp', '60')) + Long.parseLong(props.getProperty('spikeHold', '240')))
                  : start + 1000L * Long.parseLong(props.getProperty('duration', '1800'))
-vars.put('pacingWait', String.valueOf(Math.max(0L, Math.min(wait, end - now))))</stringProp>
+if (now + wait &gt;= end) {
+  // the next session would not fit before the end of the test: wait out the time, then stop this user
+  // (otherwise every user starts a new session at the same moment and is cut off mid-request)
+  wait = end - now
+  ctx.getThread().stop()
+}
+vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </JSR223PreProcessor>
 <hashTree>
 </hashTree>
@@ -2188,7 +2212,13 @@ long start = Long.parseLong(props.getProperty('TESTSTART.MS', String.valueOf(now
 boolean spike = ctx.getThreadGroup().getName().startsWith('SPIKE')
 long end = spike ? start + 1000L * (Long.parseLong(props.getProperty('spikeDelay', '300')) + Long.parseLong(props.getProperty('spikeRamp', '60')) + Long.parseLong(props.getProperty('spikeHold', '240')))
                  : start + 1000L * Long.parseLong(props.getProperty('duration', '1800'))
-vars.put('pacingWait', String.valueOf(Math.max(0L, Math.min(wait, end - now))))</stringProp>
+if (now + wait &gt;= end) {
+  // the next session would not fit before the end of the test: wait out the time, then stop this user
+  // (otherwise every user starts a new session at the same moment and is cut off mid-request)
+  wait = end - now
+  ctx.getThread().stop()
+}
+vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </JSR223PreProcessor>
 <hashTree>
 </hashTree>
@@ -2514,7 +2544,13 @@ long start = Long.parseLong(props.getProperty('TESTSTART.MS', String.valueOf(now
 boolean spike = ctx.getThreadGroup().getName().startsWith('SPIKE')
 long end = spike ? start + 1000L * (Long.parseLong(props.getProperty('spikeDelay', '300')) + Long.parseLong(props.getProperty('spikeRamp', '60')) + Long.parseLong(props.getProperty('spikeHold', '240')))
                  : start + 1000L * Long.parseLong(props.getProperty('duration', '1800'))
-vars.put('pacingWait', String.valueOf(Math.max(0L, Math.min(wait, end - now))))</stringProp>
+if (now + wait &gt;= end) {
+  // the next session would not fit before the end of the test: wait out the time, then stop this user
+  // (otherwise every user starts a new session at the same moment and is cut off mid-request)
+  wait = end - now
+  ctx.getThread().stop()
+}
+vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </JSR223PreProcessor>
 <hashTree>
 </hashTree>
@@ -2968,7 +3004,13 @@ long start = Long.parseLong(props.getProperty('TESTSTART.MS', String.valueOf(now
 boolean spike = ctx.getThreadGroup().getName().startsWith('SPIKE')
 long end = spike ? start + 1000L * (Long.parseLong(props.getProperty('spikeDelay', '300')) + Long.parseLong(props.getProperty('spikeRamp', '60')) + Long.parseLong(props.getProperty('spikeHold', '240')))
                  : start + 1000L * Long.parseLong(props.getProperty('duration', '1800'))
-vars.put('pacingWait', String.valueOf(Math.max(0L, Math.min(wait, end - now))))</stringProp>
+if (now + wait &gt;= end) {
+  // the next session would not fit before the end of the test: wait out the time, then stop this user
+  // (otherwise every user starts a new session at the same moment and is cut off mid-request)
+  wait = end - now
+  ctx.getThread().stop()
+}
+vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </JSR223PreProcessor>
 <hashTree>
 </hashTree>
@@ -3603,7 +3645,13 @@ long start = Long.parseLong(props.getProperty('TESTSTART.MS', String.valueOf(now
 boolean spike = ctx.getThreadGroup().getName().startsWith('SPIKE')
 long end = spike ? start + 1000L * (Long.parseLong(props.getProperty('spikeDelay', '300')) + Long.parseLong(props.getProperty('spikeRamp', '60')) + Long.parseLong(props.getProperty('spikeHold', '240')))
                  : start + 1000L * Long.parseLong(props.getProperty('duration', '1800'))
-vars.put('pacingWait', String.valueOf(Math.max(0L, Math.min(wait, end - now))))</stringProp>
+if (now + wait &gt;= end) {
+  // the next session would not fit before the end of the test: wait out the time, then stop this user
+  // (otherwise every user starts a new session at the same moment and is cut off mid-request)
+  wait = end - now
+  ctx.getThread().stop()
+}
+vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </JSR223PreProcessor>
 <hashTree>
 </hashTree>
