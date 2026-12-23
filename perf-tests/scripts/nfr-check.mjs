@@ -82,15 +82,27 @@ if (profile === 'stress') {
   const factor = 330000 / Number(info.pacing ?? 330000) / 200; // users -> multiple of the launch-day peak rate
   out.push('## Response time and errors by load level', '', `x peak = active users x ${(factor).toFixed(3)} (pacing ${Number(info.pacing ?? 330000) / 1000} s vs 330 s in the model, 200 users = 1x peak).`, '',
     '| Active users | x peak | Requests/s | NFR-01 p95 | NFR-02 p95 | Error rate | Within NFR-01/02? |', '|---:|---:|---:|---:|---:|---:|---|');
+  // Use the ramp-up only (until the peak user count is first reached), so each row is one contiguous stretch of time;
+  // the hold at peak gets its own row. Samples while users are being stopped at the end are left out.
+  const tPeak = Math.min(...samples.filter((s) => s.users === peakUsers).map((s) => s.t));
+  const ramp = samples.filter((s) => s.t < tPeak);
+  const holdEnd = Math.max(...samples.filter((s) => s.users === peakUsers).map((s) => s.t));
   let lastGood = 0;
-  for (let u = 0; u <= peakUsers; u += 25) {
-    const b = samples.filter((s) => s.users > u && s.users <= u + 25); if (!b.length) continue;
+  const rows = [];
+  for (let u = 0; u < peakUsers; u += 25) rows.push([u, ramp.filter((s) => s.users > u && s.users <= u + 25)]);
+  rows.push(['hold', samples.filter((s) => s.t >= tPeak && s.t <= holdEnd)]);
+  for (const [u, b] of rows) {
+    if (!b.length) continue;
     const a1 = stats(b.filter((s) => tag(s) === 'NFR-01')); const a2 = stats(b.filter((s) => tag(s) === 'NFR-02')); const all = stats(b);
-    const ok = a1.p95 < 800 && (Number.isNaN(a2.p95) || a2.p95 < 1500) && all.err < 0.01; if (ok) lastGood = u + 25;
-    const span = (Math.max(...b.map((s) => s.t)) - Math.min(...b.map((s) => s.t))) / 1000 || 1;
-    out.push(`| ${u + 1}-${u + 25} | ${((u + 25) * factor).toFixed(1)} | ${(b.length / span).toFixed(1)} | ${ms(a1.p95)} | ${ms(a2.p95)} | ${percent(all.err)} | ${ok ? 'yes' : 'no'} |`);
+    const ok = a1.p95 < 800 && (Number.isNaN(a2.p95) || a2.p95 < 1500) && all.err < 0.01;
+    const top = u === 'hold' ? peakUsers : u + 25;
+    if (ok && top === lastGood + 25 || (ok && u === 'hold' && lastGood + 25 >= peakUsers)) lastGood = top;
+    // completed requests per second, counted by when each response arrived
+    const span = (Math.max(...b.map((s) => s.t + s.ms)) - Math.min(...b.map((s) => s.t))) / 1000 || 1;
+    out.push(`| ${u === 'hold' ? `hold at ${peakUsers}` : `${u + 1}-${u + 25}`} | ${(top * factor).toFixed(1)} | ${(b.length / span).toFixed(1)} | ${ms(a1.p95)} | ${ms(a2.p95)} | ${percent(all.err)} | ${ok ? 'yes' : 'no'} |`);
   }
-  out.push('', `**Breaking point:** the last load level still inside NFR-01/02 was **${lastGood} users (about ${(lastGood * factor).toFixed(1)} x the launch-day peak)**${lastGood >= peakUsers ? ' - it never broke: increase users in profiles/stress.properties' : ''}.`, '');
+  const best = rows.map(([, b]) => (b.length ? b.filter((s) => s.ok).length / ((Math.max(...b.map((s) => s.t + s.ms)) - Math.min(...b.map((s) => s.t))) / 1000 || 1) : 0));
+  out.push('', `**Breaking point:** the system stayed inside NFR-01/02 up to **${lastGood} users (about ${(lastGood * factor).toFixed(1)} x the launch-day peak)**${lastGood >= peakUsers ? ' - it never broke: increase users in profiles/stress.properties' : ''}. Highest successful throughput in any row: **${Math.max(...best).toFixed(1)} requests/s**.`, '');
 }
 
 if (profile === 'spike') {

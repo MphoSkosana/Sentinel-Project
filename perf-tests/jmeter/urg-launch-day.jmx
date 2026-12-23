@@ -418,14 +418,27 @@ long start = Long.parseLong(props.getProperty('TESTSTART.MS', String.valueOf(now
 boolean spike = ctx.getThreadGroup().getName().startsWith('SPIKE')
 long end = spike ? start + 1000L * (Long.parseLong(props.getProperty('spikeDelay', '300')) + Long.parseLong(props.getProperty('spikeRamp', '60')) + Long.parseLong(props.getProperty('spikeHold', '240')))
                  : start + 1000L * Long.parseLong(props.getProperty('duration', '1800'))
-if (now + wait &gt;= end) {
-  // the next session would not fit before the end of the test: wait out the time, then stop this user
-  // (otherwise every user starts a new session at the same moment and is cut off mid-request)
-  wait = end - now
-  ctx.getThread().stop()
-}
+// If the next session would not fit before the end of the test, wait out the time and then stop this user
+// (otherwise every user starts a new session at the same moment and is cut off mid-request).
+boolean last = now + wait &gt;= end
+if (last) wait = end - now
+vars.put('lastSession', String.valueOf(last))
 vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </JSR223PreProcessor>
+<hashTree>
+</hashTree>
+</hashTree>
+<IfController guiclass="IfControllerPanel" testclass="IfController" testname="Test time is up -&gt; stop this user (browse)" enabled="true">
+<stringProp name="IfController.condition">${__groovy(vars.get('lastSession') == 'true',)}</stringProp>
+<boolProp name="IfController.evaluateAll">false</boolProp>
+<boolProp name="IfController.useExpression">true</boolProp>
+</IfController>
+<hashTree>
+<TestAction guiclass="TestActionGui" testclass="TestAction" testname="Stop this user (browse)" enabled="true">
+<intProp name="ActionProcessor.action">0</intProp>
+<intProp name="ActionProcessor.target">0</intProp>
+<stringProp name="ActionProcessor.duration">0</stringProp>
+</TestAction>
 <hashTree>
 </hashTree>
 </hashTree>
@@ -750,14 +763,27 @@ long start = Long.parseLong(props.getProperty('TESTSTART.MS', String.valueOf(now
 boolean spike = ctx.getThreadGroup().getName().startsWith('SPIKE')
 long end = spike ? start + 1000L * (Long.parseLong(props.getProperty('spikeDelay', '300')) + Long.parseLong(props.getProperty('spikeRamp', '60')) + Long.parseLong(props.getProperty('spikeHold', '240')))
                  : start + 1000L * Long.parseLong(props.getProperty('duration', '1800'))
-if (now + wait &gt;= end) {
-  // the next session would not fit before the end of the test: wait out the time, then stop this user
-  // (otherwise every user starts a new session at the same moment and is cut off mid-request)
-  wait = end - now
-  ctx.getThread().stop()
-}
+// If the next session would not fit before the end of the test, wait out the time and then stop this user
+// (otherwise every user starts a new session at the same moment and is cut off mid-request).
+boolean last = now + wait &gt;= end
+if (last) wait = end - now
+vars.put('lastSession', String.valueOf(last))
 vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </JSR223PreProcessor>
+<hashTree>
+</hashTree>
+</hashTree>
+<IfController guiclass="IfControllerPanel" testclass="IfController" testname="Test time is up -&gt; stop this user (search)" enabled="true">
+<stringProp name="IfController.condition">${__groovy(vars.get('lastSession') == 'true',)}</stringProp>
+<boolProp name="IfController.evaluateAll">false</boolProp>
+<boolProp name="IfController.useExpression">true</boolProp>
+</IfController>
+<hashTree>
+<TestAction guiclass="TestActionGui" testclass="TestAction" testname="Stop this user (search)" enabled="true">
+<intProp name="ActionProcessor.action">0</intProp>
+<intProp name="ActionProcessor.target">0</intProp>
+<stringProp name="ActionProcessor.duration">0</stringProp>
+</TestAction>
 <hashTree>
 </hashTree>
 </hashTree>
@@ -990,8 +1016,11 @@ vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </TestAction>
 <hashTree>
 </hashTree>
-<GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="Logged-in steps (send token)" enabled="true">
-</GenericController>
+<IfController guiclass="IfControllerPanel" testclass="IfController" testname="Logged-in steps (only if login worked; send token)" enabled="true">
+<stringProp name="IfController.condition">${__groovy(vars.get('token') != 'NOT_FOUND',)}</stringProp>
+<boolProp name="IfController.evaluateAll">false</boolProp>
+<boolProp name="IfController.useExpression">true</boolProp>
+</IfController>
 <hashTree>
 <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Authorization: Bearer ${token}" enabled="true">
 <collectionProp name="HeaderManager.headers">
@@ -1210,14 +1239,27 @@ long start = Long.parseLong(props.getProperty('TESTSTART.MS', String.valueOf(now
 boolean spike = ctx.getThreadGroup().getName().startsWith('SPIKE')
 long end = spike ? start + 1000L * (Long.parseLong(props.getProperty('spikeDelay', '300')) + Long.parseLong(props.getProperty('spikeRamp', '60')) + Long.parseLong(props.getProperty('spikeHold', '240')))
                  : start + 1000L * Long.parseLong(props.getProperty('duration', '1800'))
-if (now + wait &gt;= end) {
-  // the next session would not fit before the end of the test: wait out the time, then stop this user
-  // (otherwise every user starts a new session at the same moment and is cut off mid-request)
-  wait = end - now
-  ctx.getThread().stop()
-}
+// If the next session would not fit before the end of the test, wait out the time and then stop this user
+// (otherwise every user starts a new session at the same moment and is cut off mid-request).
+boolean last = now + wait &gt;= end
+if (last) wait = end - now
+vars.put('lastSession', String.valueOf(last))
 vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </JSR223PreProcessor>
+<hashTree>
+</hashTree>
+</hashTree>
+<IfController guiclass="IfControllerPanel" testclass="IfController" testname="Test time is up -&gt; stop this user (basket)" enabled="true">
+<stringProp name="IfController.condition">${__groovy(vars.get('lastSession') == 'true',)}</stringProp>
+<boolProp name="IfController.evaluateAll">false</boolProp>
+<boolProp name="IfController.useExpression">true</boolProp>
+</IfController>
+<hashTree>
+<TestAction guiclass="TestActionGui" testclass="TestAction" testname="Stop this user (basket)" enabled="true">
+<intProp name="ActionProcessor.action">0</intProp>
+<intProp name="ActionProcessor.target">0</intProp>
+<stringProp name="ActionProcessor.duration">0</stringProp>
+</TestAction>
 <hashTree>
 </hashTree>
 </hashTree>
@@ -1450,8 +1492,11 @@ vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </TestAction>
 <hashTree>
 </hashTree>
-<GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="Logged-in steps (send token)" enabled="true">
-</GenericController>
+<IfController guiclass="IfControllerPanel" testclass="IfController" testname="Logged-in steps (only if login worked; send token)" enabled="true">
+<stringProp name="IfController.condition">${__groovy(vars.get('token') != 'NOT_FOUND',)}</stringProp>
+<boolProp name="IfController.evaluateAll">false</boolProp>
+<boolProp name="IfController.useExpression">true</boolProp>
+</IfController>
 <hashTree>
 <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Authorization: Bearer ${token}" enabled="true">
 <collectionProp name="HeaderManager.headers">
@@ -1851,14 +1896,27 @@ long start = Long.parseLong(props.getProperty('TESTSTART.MS', String.valueOf(now
 boolean spike = ctx.getThreadGroup().getName().startsWith('SPIKE')
 long end = spike ? start + 1000L * (Long.parseLong(props.getProperty('spikeDelay', '300')) + Long.parseLong(props.getProperty('spikeRamp', '60')) + Long.parseLong(props.getProperty('spikeHold', '240')))
                  : start + 1000L * Long.parseLong(props.getProperty('duration', '1800'))
-if (now + wait &gt;= end) {
-  // the next session would not fit before the end of the test: wait out the time, then stop this user
-  // (otherwise every user starts a new session at the same moment and is cut off mid-request)
-  wait = end - now
-  ctx.getThread().stop()
-}
+// If the next session would not fit before the end of the test, wait out the time and then stop this user
+// (otherwise every user starts a new session at the same moment and is cut off mid-request).
+boolean last = now + wait &gt;= end
+if (last) wait = end - now
+vars.put('lastSession', String.valueOf(last))
 vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </JSR223PreProcessor>
+<hashTree>
+</hashTree>
+</hashTree>
+<IfController guiclass="IfControllerPanel" testclass="IfController" testname="Test time is up -&gt; stop this user (checkout)" enabled="true">
+<stringProp name="IfController.condition">${__groovy(vars.get('lastSession') == 'true',)}</stringProp>
+<boolProp name="IfController.evaluateAll">false</boolProp>
+<boolProp name="IfController.useExpression">true</boolProp>
+</IfController>
+<hashTree>
+<TestAction guiclass="TestActionGui" testclass="TestAction" testname="Stop this user (checkout)" enabled="true">
+<intProp name="ActionProcessor.action">0</intProp>
+<intProp name="ActionProcessor.target">0</intProp>
+<stringProp name="ActionProcessor.duration">0</stringProp>
+</TestAction>
 <hashTree>
 </hashTree>
 </hashTree>
@@ -2212,14 +2270,27 @@ long start = Long.parseLong(props.getProperty('TESTSTART.MS', String.valueOf(now
 boolean spike = ctx.getThreadGroup().getName().startsWith('SPIKE')
 long end = spike ? start + 1000L * (Long.parseLong(props.getProperty('spikeDelay', '300')) + Long.parseLong(props.getProperty('spikeRamp', '60')) + Long.parseLong(props.getProperty('spikeHold', '240')))
                  : start + 1000L * Long.parseLong(props.getProperty('duration', '1800'))
-if (now + wait &gt;= end) {
-  // the next session would not fit before the end of the test: wait out the time, then stop this user
-  // (otherwise every user starts a new session at the same moment and is cut off mid-request)
-  wait = end - now
-  ctx.getThread().stop()
-}
+// If the next session would not fit before the end of the test, wait out the time and then stop this user
+// (otherwise every user starts a new session at the same moment and is cut off mid-request).
+boolean last = now + wait &gt;= end
+if (last) wait = end - now
+vars.put('lastSession', String.valueOf(last))
 vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </JSR223PreProcessor>
+<hashTree>
+</hashTree>
+</hashTree>
+<IfController guiclass="IfControllerPanel" testclass="IfController" testname="Test time is up -&gt; stop this user (browse)" enabled="true">
+<stringProp name="IfController.condition">${__groovy(vars.get('lastSession') == 'true',)}</stringProp>
+<boolProp name="IfController.evaluateAll">false</boolProp>
+<boolProp name="IfController.useExpression">true</boolProp>
+</IfController>
+<hashTree>
+<TestAction guiclass="TestActionGui" testclass="TestAction" testname="Stop this user (browse)" enabled="true">
+<intProp name="ActionProcessor.action">0</intProp>
+<intProp name="ActionProcessor.target">0</intProp>
+<stringProp name="ActionProcessor.duration">0</stringProp>
+</TestAction>
 <hashTree>
 </hashTree>
 </hashTree>
@@ -2544,14 +2615,27 @@ long start = Long.parseLong(props.getProperty('TESTSTART.MS', String.valueOf(now
 boolean spike = ctx.getThreadGroup().getName().startsWith('SPIKE')
 long end = spike ? start + 1000L * (Long.parseLong(props.getProperty('spikeDelay', '300')) + Long.parseLong(props.getProperty('spikeRamp', '60')) + Long.parseLong(props.getProperty('spikeHold', '240')))
                  : start + 1000L * Long.parseLong(props.getProperty('duration', '1800'))
-if (now + wait &gt;= end) {
-  // the next session would not fit before the end of the test: wait out the time, then stop this user
-  // (otherwise every user starts a new session at the same moment and is cut off mid-request)
-  wait = end - now
-  ctx.getThread().stop()
-}
+// If the next session would not fit before the end of the test, wait out the time and then stop this user
+// (otherwise every user starts a new session at the same moment and is cut off mid-request).
+boolean last = now + wait &gt;= end
+if (last) wait = end - now
+vars.put('lastSession', String.valueOf(last))
 vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </JSR223PreProcessor>
+<hashTree>
+</hashTree>
+</hashTree>
+<IfController guiclass="IfControllerPanel" testclass="IfController" testname="Test time is up -&gt; stop this user (search)" enabled="true">
+<stringProp name="IfController.condition">${__groovy(vars.get('lastSession') == 'true',)}</stringProp>
+<boolProp name="IfController.evaluateAll">false</boolProp>
+<boolProp name="IfController.useExpression">true</boolProp>
+</IfController>
+<hashTree>
+<TestAction guiclass="TestActionGui" testclass="TestAction" testname="Stop this user (search)" enabled="true">
+<intProp name="ActionProcessor.action">0</intProp>
+<intProp name="ActionProcessor.target">0</intProp>
+<stringProp name="ActionProcessor.duration">0</stringProp>
+</TestAction>
 <hashTree>
 </hashTree>
 </hashTree>
@@ -2784,8 +2868,11 @@ vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </TestAction>
 <hashTree>
 </hashTree>
-<GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="Logged-in steps (send token)" enabled="true">
-</GenericController>
+<IfController guiclass="IfControllerPanel" testclass="IfController" testname="Logged-in steps (only if login worked; send token)" enabled="true">
+<stringProp name="IfController.condition">${__groovy(vars.get('token') != 'NOT_FOUND',)}</stringProp>
+<boolProp name="IfController.evaluateAll">false</boolProp>
+<boolProp name="IfController.useExpression">true</boolProp>
+</IfController>
 <hashTree>
 <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Authorization: Bearer ${token}" enabled="true">
 <collectionProp name="HeaderManager.headers">
@@ -3004,14 +3091,27 @@ long start = Long.parseLong(props.getProperty('TESTSTART.MS', String.valueOf(now
 boolean spike = ctx.getThreadGroup().getName().startsWith('SPIKE')
 long end = spike ? start + 1000L * (Long.parseLong(props.getProperty('spikeDelay', '300')) + Long.parseLong(props.getProperty('spikeRamp', '60')) + Long.parseLong(props.getProperty('spikeHold', '240')))
                  : start + 1000L * Long.parseLong(props.getProperty('duration', '1800'))
-if (now + wait &gt;= end) {
-  // the next session would not fit before the end of the test: wait out the time, then stop this user
-  // (otherwise every user starts a new session at the same moment and is cut off mid-request)
-  wait = end - now
-  ctx.getThread().stop()
-}
+// If the next session would not fit before the end of the test, wait out the time and then stop this user
+// (otherwise every user starts a new session at the same moment and is cut off mid-request).
+boolean last = now + wait &gt;= end
+if (last) wait = end - now
+vars.put('lastSession', String.valueOf(last))
 vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </JSR223PreProcessor>
+<hashTree>
+</hashTree>
+</hashTree>
+<IfController guiclass="IfControllerPanel" testclass="IfController" testname="Test time is up -&gt; stop this user (basket)" enabled="true">
+<stringProp name="IfController.condition">${__groovy(vars.get('lastSession') == 'true',)}</stringProp>
+<boolProp name="IfController.evaluateAll">false</boolProp>
+<boolProp name="IfController.useExpression">true</boolProp>
+</IfController>
+<hashTree>
+<TestAction guiclass="TestActionGui" testclass="TestAction" testname="Stop this user (basket)" enabled="true">
+<intProp name="ActionProcessor.action">0</intProp>
+<intProp name="ActionProcessor.target">0</intProp>
+<stringProp name="ActionProcessor.duration">0</stringProp>
+</TestAction>
 <hashTree>
 </hashTree>
 </hashTree>
@@ -3244,8 +3344,11 @@ vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </TestAction>
 <hashTree>
 </hashTree>
-<GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="Logged-in steps (send token)" enabled="true">
-</GenericController>
+<IfController guiclass="IfControllerPanel" testclass="IfController" testname="Logged-in steps (only if login worked; send token)" enabled="true">
+<stringProp name="IfController.condition">${__groovy(vars.get('token') != 'NOT_FOUND',)}</stringProp>
+<boolProp name="IfController.evaluateAll">false</boolProp>
+<boolProp name="IfController.useExpression">true</boolProp>
+</IfController>
 <hashTree>
 <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Authorization: Bearer ${token}" enabled="true">
 <collectionProp name="HeaderManager.headers">
@@ -3645,14 +3748,27 @@ long start = Long.parseLong(props.getProperty('TESTSTART.MS', String.valueOf(now
 boolean spike = ctx.getThreadGroup().getName().startsWith('SPIKE')
 long end = spike ? start + 1000L * (Long.parseLong(props.getProperty('spikeDelay', '300')) + Long.parseLong(props.getProperty('spikeRamp', '60')) + Long.parseLong(props.getProperty('spikeHold', '240')))
                  : start + 1000L * Long.parseLong(props.getProperty('duration', '1800'))
-if (now + wait &gt;= end) {
-  // the next session would not fit before the end of the test: wait out the time, then stop this user
-  // (otherwise every user starts a new session at the same moment and is cut off mid-request)
-  wait = end - now
-  ctx.getThread().stop()
-}
+// If the next session would not fit before the end of the test, wait out the time and then stop this user
+// (otherwise every user starts a new session at the same moment and is cut off mid-request).
+boolean last = now + wait &gt;= end
+if (last) wait = end - now
+vars.put('lastSession', String.valueOf(last))
 vars.put('pacingWait', String.valueOf(Math.max(0L, wait)))</stringProp>
 </JSR223PreProcessor>
+<hashTree>
+</hashTree>
+</hashTree>
+<IfController guiclass="IfControllerPanel" testclass="IfController" testname="Test time is up -&gt; stop this user (checkout)" enabled="true">
+<stringProp name="IfController.condition">${__groovy(vars.get('lastSession') == 'true',)}</stringProp>
+<boolProp name="IfController.evaluateAll">false</boolProp>
+<boolProp name="IfController.useExpression">true</boolProp>
+</IfController>
+<hashTree>
+<TestAction guiclass="TestActionGui" testclass="TestAction" testname="Stop this user (checkout)" enabled="true">
+<intProp name="ActionProcessor.action">0</intProp>
+<intProp name="ActionProcessor.target">0</intProp>
+<stringProp name="ActionProcessor.duration">0</stringProp>
+</TestAction>
 <hashTree>
 </hashTree>
 </hashTree>

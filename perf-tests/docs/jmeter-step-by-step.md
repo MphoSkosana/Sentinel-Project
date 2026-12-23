@@ -145,7 +145,7 @@ They are used in the checkout body:
 - **First step:** a Flow Control Action (pause 0) with a **JSR223 PreProcessor**: `vars.put('iterStart', String.valueOf(System.currentTimeMillis()))`.
 - **Last step:** a Flow Control Action with duration `${pacingWait}` and a JSR223 PreProcessor that computes `max(0, 330000 - elapsed time)`.
 
-> **End of the test.** If the next session would not fit before the end, the ready plan waits out the remaining time and then calls `ctx.getThread().stop()`. Without this, every user starts a new session at the same moment as the test ends and JMeter cuts them off mid-request. We saw this as a burst of "Socket closed" errors and 3.5 s home page times in the last minute, which are not real problems in the system.
+> **End of the test.** If the next session would not fit before the end, the ready plan waits out the remaining time, and then an If Controller runs a **Flow Control Action → Stop (current thread)**. Do not call `ctx.getThread().stop()` inside the pre-processor: JMeter then skips the wait itself and the user leaves at once. In our first spike run this emptied the spike after one session. Without this, every user starts a new session at the same moment as the test ends and JMeter cuts them off mid-request. We saw this as a burst of "Socket closed" errors and 3.5 s home page times in the last minute, which are not real problems in the system.
 
 ### 3.7 Spike groups (NFR-04)
 
