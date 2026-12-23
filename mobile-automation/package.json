@@ -1,0 +1,36 @@
+{
+  "name": "urg-mobile-automation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WS4 - WebdriverIO + Appium suite for the URG mobile app (Sauce Labs My Demo App RN)",
+  "scripts": {
+    "app:download": "node scripts/download-app.mjs",
+    "appium:install": "node scripts/install-drivers.mjs",
+    "postinstall": "node scripts/install-drivers.mjs",
+    "test": "npm run test:android",
+    "test:android": "wdio run config/wdio.android.conf.ts",
+    "test:ios": "wdio run config/wdio.ios.conf.ts",
+    "perf:cold-start": "node scripts/cold-start.mjs",
+    "perf:resources": "node scripts/resource-sample.mjs",
+    "appium:doctor": "node scripts/install-drivers.mjs --doctor",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/mocha": "10.0.10",
+    "@types/node": "22.20.8",
+    "@wdio/appium-service": "9.33.1",
+    "@wdio/cli": "9.33.1",
+    "@wdio/junit-reporter": "9.33.1",
+    "@wdio/local-runner": "9.33.1",
+    "@wdio/mocha-framework": "9.33.1",
+    "@wdio/spec-reporter": "9.33.1",
+    "appium": "3.9.1",
+    "dotenv": "16.6.1",
+    "typescript": "5.9.3",
+    "webdriverio": "9.33.1"
+  },
+  "appiumDrivers": {
+    "uiautomator2": "5.0.7",
+    "xcuitest": "10.43.1"
+  }
+}
