@@ -1,0 +1,17 @@
+{
+  "profile": "stress",
+  "label": "cpus2",
+  "started": "2026-12-23T16:17:29.590Z",
+  "host": "localhost",
+  "port": "3000",
+  "container": "juice-shop",
+  "settings": {
+    "pacing": "33000",
+    "thinkMin": "1000",
+    "thinkMax": "3000",
+    "spikeUsers": "0",
+    "users": "500",
+    "rampup": "1500",
+    "duration": "1800"
+  }
+}

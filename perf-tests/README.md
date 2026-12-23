@@ -25,7 +25,10 @@ perf-tests/
 │   └── nfr-check.mjs           Turns results.jtl and resources.csv into the NFR pass/fail tables (nfr-summary.md)
 ├── docs/
 │   ├── workload-model.md       Where every number comes from (12,000 visitors → 200 users)
-│   └── performance-test-report.md   D7.2 report
+│   ├── jmeter-step-by-step.md  How to install, build, run and analyse everything yourself
+│   ├── performance-test-report.md   D7.2 report (reference results; replace with your own runs)
+│   ├── img/                    Charts used in the report
+│   └── reference-runs/         Evidence from the reference runs (NFR tables, docker stats, crash logs)
 └── results/                    One folder per run (git-ignored): results.jtl, html-report/, resources.csv, nfr-summary.md
 ```
 
