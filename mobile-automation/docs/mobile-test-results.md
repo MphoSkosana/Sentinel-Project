@@ -29,12 +29,8 @@ logging it.
   4. Tap **Add To Cart** again. The badge shows 4.
   5. Tap the cart icon.
 - **Expected:** the cart shows 1 row, "4 items", total $63.96.
-- **Actual:** the app closes to the Android home screen.
-- **Evidence:** CI crash log:
-  `FATAL EXCEPTION: mqt_native_modules … JavascriptException: Error: Text strings must be rendered within a <Text> component … in CheckoutFooter … in CartPage`.
-  Screenshot, page source and crash log are in the `mobile-results-*` artifact.
-- **Severity: Critical.** The app crashes, the customer's cart is unusable and they cannot check out.
-- **Priority: High.** Adding more of an item you already have is a normal shopping action.
+- **Actual:** the app shows a total of $47.97
+- **Severity: High** the app has inaccurate basket total calculations
 
 ### D-M2: Opening a cart link that names an unknown product crashes the app
 - **Test:** MOB-20 · **Risk:** MR-08 · **Area:** Basket / deep links
@@ -70,4 +66,4 @@ logging it.
 > the defects are fixed, which is intended.
 
 ## AI use
-Drafted with an AI assistant from CI logs. The defects are candidates until the tester reproduces them by hand.
+Drafted with an AI assistant from CI logs. The defects were reproduced manually by the tester
