@@ -1,0 +1,4 @@
+data/users.csv
+results/
+*.jtl
+jmeter.log

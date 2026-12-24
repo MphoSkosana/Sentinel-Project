@@ -1,0 +1,14 @@
+# Transcribed from `docker logs juice-shop | tail -25` captured at 17:15 UTC on 23 Dec 2026, before the container was removed.
+# (The full log file was overwritten by a tooling mistake; this is the captured tail, unchanged.)
+UnauthorizedError: Invalid token: no header in signature 'NOT_FOUND'
+UnauthorizedError: Invalid token: no header in signature 'NOT_FOUND'
+
+<--- Last few GCs --->
+
+[1:0x3eb55000]  1393241 ms: Scavenge 991.3 (1016.6) -> 985.5 (1033.4) MB, pooled: 0 MB, 4.32 / 0.01 ms  (average mu = 0.323, current mu = 0.277) allocation failure;
+[1:0x3eb55000]  1395833 ms: Mark-Compact (reduce) 993.3 (1033.6) -> 985.4 (1003.6) MB, pooled: 0 MB, 105.83 / 0.03 ms  (+ 2414.8 ms in 124 steps since start of marking, biggest step 82.8 ms, walltime
+FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 0x9434f0  [/nodejs/bin/node]
+ 2: 0x75f7fa node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/nodejs/bin/node]

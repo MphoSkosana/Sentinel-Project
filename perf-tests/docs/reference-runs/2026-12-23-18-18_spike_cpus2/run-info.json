@@ -1,0 +1,20 @@
+{
+  "profile": "spike",
+  "label": "cpus2",
+  "started": "2026-12-23T18:18:43.531Z",
+  "host": "localhost",
+  "port": "3000",
+  "container": "juice-shop",
+  "settings": {
+    "pacing": "330000",
+    "thinkMin": "8000",
+    "thinkMax": "20000",
+    "spikeUsers": "380",
+    "users": "20",
+    "rampup": "60",
+    "duration": "900",
+    "spikeDelay": "300",
+    "spikeRamp": "60",
+    "spikeHold": "240"
+  }
+}

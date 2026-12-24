@@ -1,0 +1,17 @@
+{
+  "profile": "soak",
+  "label": "30min-script-check",
+  "started": "2026-12-23T18:35:07.093Z",
+  "host": "localhost",
+  "port": "3000",
+  "container": "juice-shop",
+  "settings": {
+    "pacing": "330000",
+    "thinkMin": "8000",
+    "thinkMax": "20000",
+    "spikeUsers": "0",
+    "users": "120",
+    "rampup": "300",
+    "duration": "1800"
+  }
+}
