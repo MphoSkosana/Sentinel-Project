@@ -49,11 +49,11 @@ if (!fs.existsSync(path.join(root, 'data', 'users.csv')) && profile !== 'smoke')
 const resFile = path.join(outDir, 'resources.csv');
 fs.writeFileSync(resFile, 'time,cpu_percent,mem_usage,mem_percent,net_io,block_io,pids\n');
 let sampler = null;
-const hasDocker = spawnSync('docker', ['inspect', container], { stdio: 'ignore', shell: win }).status === 0;
+const hasDocker = spawnSync('docker', ['inspect', container], { stdio: 'ignore' }).status === 0;
 if (hasDocker) {
   const fmt = '{{.CPUPerc}},{{.MemUsage}},{{.MemPerc}},{{.NetIO}},{{.BlockIO}},{{.PIDs}}';
   const tick = () => {
-    const r = spawnSync('docker', ['stats', '--no-stream', '--format', fmt, container], { encoding: 'utf8', shell: win });
+    const r = spawnSync('docker', ['stats', '--no-stream', '--format', fmt, container], { encoding: 'utf8' });
     if (r.status === 0) fs.appendFileSync(resFile, `${new Date().toISOString()},${r.stdout.trim()}\n`);
   };
   tick();
@@ -79,7 +79,13 @@ const jmArgs = ['-n', '-t', 'urg-launch-day.jmx',
   '-e', '-o', path.join(outDir, 'html-report')];
 console.log(`Running: ${jmeter} ${jmArgs.join(' ')}\n`);
 const code = await new Promise((resolve) => {
-  const p = spawn(jmeter, jmArgs, { cwd: path.join(root, 'jmeter'), stdio: 'inherit', shell: win });
+  // Windows: jmeter.bat must run through cmd.exe. Quote every argument ourselves, because paths such as
+  // "C:\Users\Mpho Talane\..." contain spaces (shell: true would join the arguments unquoted).
+  const q = (a) => (/[\s"&()^|<>]/.test(a) ? `"${a.replace(/"/g, '""')}"` : a);
+  const p = win
+    ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"${[jmeter, ...jmArgs].map(q).join(' ')}"`],
+      { cwd: path.join(root, 'jmeter'), stdio: 'inherit', windowsVerbatimArguments: true })
+    : spawn(jmeter, jmArgs, { cwd: path.join(root, 'jmeter'), stdio: 'inherit' });
   p.on('exit', resolve);
   p.on('error', (e) => { console.error(`Could not start JMeter (${e.message}). Set JMETER_HOME or put jmeter on PATH.`); resolve(1); });
 });
