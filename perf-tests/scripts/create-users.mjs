@@ -25,8 +25,8 @@ async function call(method, url, body, token) {
   return JSON.parse(text);
 }
 
-async function createCustomer(i) {
-  const email = `perf.${runId}.${i}@urg.test`;
+async function createCustomer(i, attempt = 0) {
+  const email = `perf.${runId}.${i}${attempt ? `r${attempt}` : ''}@urg.test`;
   const password = crypto.randomBytes(9).toString('base64url');
   await call('POST', '/api/Users', { email, password, passwordRepeat: password, securityQuestion: { id: 1 }, securityAnswer: 'perf' });
   const { authentication } = await call('POST', '/rest/user/login', { email, password });
@@ -37,6 +37,31 @@ async function createCustomer(i) {
   return `${email},${password}`;
 }
 
+// Wait until Juice Shop answers: right after `docker run` it needs 10-60 s to start, and Docker Desktop
+// accepts connections before the app is listening (they are then reset: "fetch failed ... ECONNRESET").
+async function waitForShop(maxSeconds = 180) {
+  const until = Date.now() + maxSeconds * 1000;
+  let shown = false;
+  while (Date.now() < until) {
+    try { const r = await fetch(`${base}/rest/admin/application-version`); if (r.ok) return; } catch { /* not up yet */ }
+    if (!shown) { console.log(`Waiting for Juice Shop at ${base} ...`); shown = true; }
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  console.error(`Juice Shop did not answer at ${base} within ${maxSeconds} s. Is the container running? (docker ps)`);
+  process.exit(1);
+}
+await waitForShop();
+// A dropped connection should not end the whole run: retry that customer (with a fresh e-mail) up to 3 times.
+async function createWithRetry(i) {
+  for (let attempt = 0; ; attempt++) {
+    try { return await createCustomer(i, attempt); }
+    catch (e) {
+      if (attempt >= 3) throw e;
+      await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+    }
+  }
+}
+
 const started = Date.now();
 const rows = [];
 const workers = 8;
@@ -44,7 +69,7 @@ let next = 0;
 await Promise.all(Array.from({ length: workers }, async () => {
   while (next < count) {
     const i = next++;
-    rows[i] = await createCustomer(i);
+    rows[i] = await createWithRetry(i);
     if ((i + 1) % 200 === 0) console.log(`  ${i + 1}/${count} customers`);
   }
 }));
