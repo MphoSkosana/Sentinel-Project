@@ -31,7 +31,7 @@ const samples = parseCsv(fs.readFileSync(path.join(dir, 'results.jtl'), 'utf8'))
   t: Number(r.timeStamp), ms: Number(r.elapsed), label: r.label, ok: r.success === 'true',
   users: Number(r.allThreads), code: r.responseCode, msg: r.failureMessage || r.responseMessage,
 }));
-if (!samples.length) { console.error('No samples in results.jtl'); process.exit(1); }
+if (!samples.length) { console.error('No samples in results.jtl - no user ran any request. Look for ERROR lines in jmeter.log in this folder (a Java version above 21 is the usual cause).'); process.exit(1); }
 const t0 = Math.min(...samples.map((s) => s.t));
 const tag = (s) => (s.label.includes('[NFR-01]') ? 'NFR-01' : s.label.includes('[NFR-02]') ? 'NFR-02' : 'other');
 const stats = (list) => ({ n: list.length, p95: pct(list.map((s) => s.ms), 95), p90: pct(list.map((s) => s.ms), 90),

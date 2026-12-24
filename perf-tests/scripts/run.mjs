@@ -49,6 +49,21 @@ if (process.env.JAVA_HOME) {
   process.exit(1);
 }
 
+// JMeter 5.6.3 ships Groovy 3.0.20, which supports Java 17-21 only. On newer Java the plan's Groovy
+// expressions (thread counts, pacing) fail, every thread group gets 0 users and the run ends with no samples.
+{
+  const javaBin = process.env.JAVA_HOME ? path.join(process.env.JAVA_HOME, 'bin', win ? 'java.exe' : 'java') : 'java';
+  const v = spawnSync(javaBin, ['-version'], { encoding: 'utf8' });
+  const m = /version "(\d+)/.exec(`${v.stderr}${v.stdout}`);
+  const major = m ? Number(m[1]) : NaN;
+  if (major > 21 && !args.includes('--any-java')) {
+    console.error(`Java ${major} found (${javaBin}). JMeter 5.6.3's Groovy only supports Java 17-21: with Java ${major}\n` +
+      'the test starts 0 users and records no samples. Install a JDK 21 (or 17), e.g. Eclipse Temurin 21, and point\n' +
+      'JAVA_HOME at it:  $env:JAVA_HOME = "C:\\Program Files\\Eclipse Adoptium\\jdk-21...-hotspot"  (use --any-java to skip this check).');
+    process.exit(1);
+  }
+}
+
 const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 16);
 const outDir = path.join(root, 'results', `${stamp}_${profile}${label ? '_' + label : ''}`);
 fs.mkdirSync(outDir, { recursive: true });
