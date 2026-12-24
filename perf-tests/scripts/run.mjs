@@ -28,6 +28,27 @@ const jmeter = process.env.JMETER_HOME
   ? path.join(process.env.JMETER_HOME, 'bin', win ? 'jmeter.bat' : 'jmeter')
   : (win ? 'jmeter.bat' : 'jmeter');
 
+// Pre-flight: clear messages instead of cmd's "The system cannot find the path specified."
+if (process.env.JMETER_HOME && !fs.existsSync(jmeter)) {
+  const nested = path.join(process.env.JMETER_HOME, path.basename(process.env.JMETER_HOME), 'bin', path.basename(jmeter));
+  console.error(`JMeter not found at ${jmeter}` + (fs.existsSync(nested)
+    ? `\nIt is one folder deeper - set JMETER_HOME to ${path.dirname(path.dirname(nested))}`
+    : '\nSet JMETER_HOME to the folder that contains bin\\jmeter.bat'));
+  process.exit(1);
+}
+if (process.env.JAVA_HOME) {
+  const java = path.join(process.env.JAVA_HOME, 'bin', win ? 'java.exe' : 'java');
+  if (!fs.existsSync(java)) {
+    console.error(`JAVA_HOME is set to "${process.env.JAVA_HOME}", but ${java} does not exist.\n` +
+      'JMeter uses JAVA_HOME, so it cannot start. Point JAVA_HOME at the JDK folder (the one that contains bin\\java.exe, not bin itself),\n' +
+      'or remove it for this window with:  Remove-Item Env:JAVA_HOME   (JMeter then uses java from PATH).');
+    process.exit(1);
+  }
+} else if (spawnSync('java', ['-version'], { stdio: 'ignore' }).status !== 0) {
+  console.error('Java was not found: install JDK 17+ (e.g. Eclipse Temurin) or set JAVA_HOME.');
+  process.exit(1);
+}
+
 const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 16);
 const outDir = path.join(root, 'results', `${stamp}_${profile}${label ? '_' + label : ''}`);
 fs.mkdirSync(outDir, { recursive: true });
