@@ -1,0 +1,5 @@
+# Scan working files and tokens must never be committed
+zap/token.txt
+zap/*.session*
+zap/*.log
+*.tmp

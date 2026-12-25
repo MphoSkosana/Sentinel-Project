@@ -1,0 +1,58 @@
+name: Security baseline (OWASP ZAP)
+
+# Passive baseline scan on every change: spiders the store and inspects responses
+# WITHOUT attacking it. The authenticated active scan is run locally (see
+# security-tests/scripts/run-zap-auth.sh), not in CI, because it actively probes the app.
+on:
+  push:
+    paths: ['security-tests/**', '.github/workflows/security-baseline.yml']
+  pull_request:
+    paths: ['security-tests/**', '.github/workflows/security-baseline.yml']
+  workflow_dispatch:
+
+jobs:
+  zap-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start Juice Shop v20.5.0
+        run: |
+          docker run -d --name juice-shop -p 3000:3000 bkimminich/juice-shop:v20.5.0
+          timeout 120 bash -c 'until curl -sf http://localhost:3000/rest/admin/application-version; do sleep 2; done'
+
+      - name: ZAP baseline scan
+        # The scan "fails" (non-zero) when it finds warnings, which is expected for Juice Shop.
+        # We record the result and never let it break the build; triage is in the report.
+        continue-on-error: true
+        run: |
+          mkdir -p security-tests/zap
+          docker run --rm --network host -v "$PWD/security-tests/zap:/zap/wrk:rw" \
+            zaproxy/zap-stable zap-baseline.py \
+            -t http://localhost:3000 -m 2 -J baseline.json -r baseline.html -w baseline.md || true
+          test -f security-tests/zap/baseline.json && echo "Baseline report written."
+
+      - name: Summarise alerts
+        if: always()
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          f = pathlib.Path("security-tests/zap/baseline.json")
+          if not f.exists():
+              print("No baseline.json produced."); raise SystemExit
+          d = json.loads(f.read_text())
+          print("# ZAP baseline alerts\n")
+          print("| Alert | Risk | Instances |\n|---|---|---|")
+          for site in d.get("site", []):
+              for a in site.get("alerts", []):
+                  print(f"| {a['name']} | {a['riskdesc']} | {len(a.get('instances', []))} |")
+          PY
+
+      - name: Upload ZAP reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-baseline-reports
+          path: security-tests/zap/
+          retention-days: 14
