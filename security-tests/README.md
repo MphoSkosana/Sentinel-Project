@@ -39,17 +39,21 @@ security-tests/
    ```bash
    bash scripts/verify-asvs.sh
    ```
-3. Baseline scan (passive):
+3. Baseline scan (passive). The ZAP container reaches the host via `host.docker.internal`; `--add-host` makes that resolve on Linux too, so the same command works on Windows, macOS and Linux:
    ```bash
-   docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" zaproxy/zap-stable \
-     zap-baseline.py -t http://localhost:3000 -r baseline.html -J baseline.json
+   docker run --rm --add-host=host.docker.internal:host-gateway -v "$PWD/zap:/zap/wrk:rw" \
+     zaproxy/zap-stable zap-baseline.py -t http://host.docker.internal:3000 -r baseline.html -J baseline.json
    ```
-4. Authenticated active scan (local, 15–30 min):
+4. Authenticated active scan (local, ~15 min):
    ```bash
    bash scripts/run-zap-auth.sh
    ```
 
 CI runs the baseline scan on every change: `.github/workflows/security-baseline.yml`.
+
+### On Windows
+
+The two `.sh` scripts run in **Git Bash** (installed with Git for Windows) — right-click the `security-tests` folder → *Git Bash Here*, then `bash scripts/verify-asvs.sh`. They use only `curl` (bundled with Git), so no Python is needed. The `docker` commands run in **PowerShell or Git Bash**; use `${PWD}` for the volume mount in PowerShell.
 
 ## Secrets
 
