@@ -1,0 +1,74 @@
+name: Import JUnit results to Xray Cloud
+description: >
+  Merge a workstream's JUnit XML file(s) into one document and import them to
+  Xray Cloud as a single, labelled Test Execution. No-op (does not fail) when
+  Xray credentials are not configured, so forks and clones still run the tests.
+
+inputs:
+  results:
+    description: One or more space-separated globs of JUnit XML files (e.g. "reports/*.xml").
+    required: true
+  project-key:
+    description: Jira/Xray project key the Test Execution is created in (e.g. SEN).
+    required: true
+  summary:
+    description: Summary line for the Test Execution issue.
+    required: true
+  labels:
+    description: Comma-separated labels for the Test Execution (e.g. "api,ci").
+    required: false
+    default: ci
+  client-id:
+    description: Xray Cloud API client id.
+    required: true
+  client-secret:
+    description: Xray Cloud API client secret.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        set -euo pipefail
+        if [ -z "${{ inputs.client-id }}" ] || [ -z "${{ inputs.project-key }}" ]; then
+          echo "::notice::Xray credentials or project key not set — skipping Xray import."
+          exit 0
+        fi
+
+        merged="$RUNNER_TEMP/xray-merged.xml"
+        python3 "$GITHUB_ACTION_PATH/merge-junit.py" ${{ inputs.results }} > "$merged" || {
+          echo "::warning::No JUnit results matched '${{ inputs.results }}'. Nothing to import."
+          exit 0
+        }
+
+        # Test Execution metadata so each workstream is a clearly named issue in Jira.
+        labels_json=$(printf '%s' "${{ inputs.labels }}" | tr ',' '\n' | sed '/^$/d' | \
+          sed 's/.*/"&"/' | paste -sd, -)
+        cat > "$RUNNER_TEMP/xray-info.json" <<JSON
+        {
+          "fields": {
+            "project": { "key": "${{ inputs.project-key }}" },
+            "summary": "${{ inputs.summary }} (CI run #${GITHUB_RUN_NUMBER})",
+            "issuetype": { "name": "Test Execution" },
+            "labels": [ ${labels_json} ]
+          }
+        }
+        JSON
+
+        echo "Authenticating to Xray Cloud ..."
+        token=$(curl -sf -H 'Content-Type: application/json' -X POST \
+          --data "{\"client_id\":\"${{ inputs.client-id }}\",\"client_secret\":\"${{ inputs.client-secret }}\"}" \
+          https://xray.cloud.getxray.app/api/v2/authenticate | tr -d '"')
+        if [ -z "$token" ]; then echo "::error::Xray authentication failed."; exit 1; fi
+
+        echo "Importing results to Xray (project ${{ inputs.project-key }}) ..."
+        resp=$(curl -sf -H "Authorization: Bearer $token" \
+          -F "results=@$merged;type=application/xml" \
+          -F "info=@$RUNNER_TEMP/xray-info.json;type=application/json" \
+          https://xray.cloud.getxray.app/api/v2/import/execution/junit/multipart)
+        echo "Xray response: $resp"
+        echo "$resp" | grep -q '"key"' || { echo "::error::Xray import did not return a Test Execution key."; exit 1; }
+        key=$(printf '%s' "$resp" | sed -n 's/.*"key":"\([^"]*\)".*/\1/p' | head -1)
+        echo "::notice::Imported to Xray Test Execution ${key}"
+        echo "### Xray import: [$key](https://${XRAY_JIRA_HOST:-your-domain.atlassian.net}/browse/$key)" >> "$GITHUB_STEP_SUMMARY" || true

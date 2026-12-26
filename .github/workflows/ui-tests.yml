@@ -71,10 +71,11 @@ jobs:
 
       - name: Publish results to Xray Cloud
         if: always() && env.XRAY_CLIENT_ID != ''
-        run: |
-          token=$(curl -sf -H 'Content-Type: application/json' -X POST \
-            --data "{\"client_id\":\"$XRAY_CLIENT_ID\",\"client_secret\":\"$XRAY_CLIENT_SECRET\"}" \
-            https://xray.cloud.getxray.app/api/v2/authenticate | tr -d '"')
-          curl -sf -H "Authorization: Bearer $token" -H 'Content-Type: text/xml' \
-            --data @reports/junit.xml \
-            "https://xray.cloud.getxray.app/api/v2/import/execution/junit?projectKey=$XRAY_PROJECT_KEY"
+        uses: ./.github/actions/xray-import
+        with:
+          results: ui-automation/reports/junit.xml
+          project-key: ${{ env.XRAY_PROJECT_KEY }}
+          summary: UI tests (Playwright + BDD, all browsers)
+          labels: ui,playwright,ci,ws2
+          client-id: ${{ env.XRAY_CLIENT_ID }}
+          client-secret: ${{ env.XRAY_CLIENT_SECRET }}

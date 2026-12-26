@@ -36,6 +36,9 @@ jobs:
     env:
       CI: 'true'
       TEST_ENV: ci
+      XRAY_CLIENT_ID: ${{ secrets.XRAY_CLIENT_ID }}
+      XRAY_CLIENT_SECRET: ${{ secrets.XRAY_CLIENT_SECRET }}
+      XRAY_PROJECT_KEY: ${{ vars.XRAY_PROJECT_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -142,3 +145,14 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           cat mobile-automation/results/resources-ci-suite.log mobile-automation/results/cold-start-*.json 2>/dev/null | head -60 >> "$GITHUB_STEP_SUMMARY" || true
           echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish results to Xray Cloud
+        if: always() && env.XRAY_CLIENT_ID != ''
+        uses: ./.github/actions/xray-import
+        with:
+          results: mobile-automation/reports/junit/*.xml
+          project-key: ${{ env.XRAY_PROJECT_KEY }}
+          summary: Mobile tests (WebdriverIO, Android emulator)
+          labels: mobile,android,ci,ws4
+          client-id: ${{ env.XRAY_CLIENT_ID }}
+          client-secret: ${{ env.XRAY_CLIENT_SECRET }}
