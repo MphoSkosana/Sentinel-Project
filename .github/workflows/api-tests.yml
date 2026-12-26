@@ -23,6 +23,9 @@ jobs:
     env:
       CI: 'true'
       TEST_ENV: ci
+      XRAY_CLIENT_ID: ${{ secrets.XRAY_CLIENT_ID }}
+      XRAY_CLIENT_SECRET: ${{ secrets.XRAY_CLIENT_SECRET }}
+      XRAY_PROJECT_KEY: ${{ vars.XRAY_PROJECT_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -54,3 +57,14 @@ jobs:
             api-tests/reports
             api-tests/playwright-report
           retention-days: 30
+
+      - name: Publish results to Xray Cloud (Newman + code-based)
+        if: always() && env.XRAY_CLIENT_ID != ''
+        uses: ./.github/actions/xray-import
+        with:
+          results: api-tests/reports/newman-junit.xml api-tests/reports/api-junit.xml
+          project-key: ${{ env.XRAY_PROJECT_KEY }}
+          summary: API tests (Newman + code-based, JSON Schema checks)
+          labels: api,ci,ws3
+          client-id: ${{ env.XRAY_CLIENT_ID }}
+          client-secret: ${{ env.XRAY_CLIENT_SECRET }}
