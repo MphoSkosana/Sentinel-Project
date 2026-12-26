@@ -190,6 +190,7 @@ if (junitPath) {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<testsuites>\n` +
     `  <testsuite name="Performance NFRs (${esc(profile)})" tests="${cases.length}" failures="${fails}">\n` +
     `${body}\n  </testsuite>\n</testsuites>\n`;
+  fs.mkdirSync(path.dirname(junitPath), { recursive: true });
   fs.writeFileSync(junitPath, xml);
   console.log(`\nJUnit written to ${junitPath} (${cases.length} NFRs, ${fails} failed)`);
 }
