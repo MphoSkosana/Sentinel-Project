@@ -26,7 +26,7 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST -H 'Content-Type: application/j
 ```
 **Evidence:** returns `201 Created`. The account is created with a 1-character password. (An empty password returns `400`, so there is a presence check but no length policy.)
 
-**Verdict: FAIL.** No minimum length is enforced. → finding **F-07**.
+**Verdict: FAIL.** No minimum length is enforced. → finding **F-05**.
 
 ---
 
@@ -55,7 +55,7 @@ curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: Bearer $CUSTOMER_TOK
 ```
 **Evidence:** returns `200` and the full list of all users (id, email, role, `lastLoginIp`, profile image). A customer account can enumerate every account on the platform. Without a token the same call returns `401`, so the endpoint is authenticated but not authorized by role.
 
-**Verdict: FAIL.** No role check on an administrative data endpoint. → finding **F-05**.
+**Verdict: FAIL.** No role check on an administrative data endpoint. → finding **F-02**.
 
 ---
 

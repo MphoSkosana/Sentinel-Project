@@ -7,8 +7,9 @@ Every test workstream that produces test-case results pushes them to Jira (Xray 
 | WS2 UI (Playwright + BDD) | `ui-tests.yml` | `ui-automation/reports/junit.xml` | `ui, playwright, ci, ws2` |
 | WS3 API (Newman + code-based) | `api-tests.yml` | `api-tests/reports/newman-junit.xml`, `api-junit.xml` | `api, ci, ws3` |
 | WS4 Mobile (WebdriverIO) | `mobile-tests.yml` | `mobile-automation/reports/junit/*.xml` | `mobile, android, ci, ws4` |
+| WS6 Security (ASVS + findings) | `security-baseline.yml` | `security-tests/reports/asvs-junit.xml` | `security, asvs, ci, ws6` |
 
-WS5 (performance, JMeter) and WS6 (security, ZAP) do not produce test-case executions, so they are reported in their own documents, not imported to Xray.
+WS5 (performance) and WS6 (security) are not naturally JUnit, so a small generator turns their pass/fail results into JUnit for Xray (see "Performance and security" below). The security JUnit is produced and imported in CI; performance verdicts come from local load/stress/etc. runs, so you generate and import those yourself.
 
 Each workflow calls one shared composite action, `.github/actions/xray-import`, which:
 1. merges that workstream's JUnit file(s) into a single document (preserving the `test_key` property, so results link to existing Test issues),
@@ -43,6 +44,25 @@ That's all. The next push or nightly run of each workflow imports its results, a
 The suites tag tests with their Xray key so results land on the right Test issue rather than creating new ones:
 - **Playwright (UI + API):** `playwright.config.ts` sets `embedAnnotationsAsProperties: true`; a test annotated `{ type: 'test_key', description: 'SEN-123' }` writes a `test_key` property that Xray matches.
 - Untagged tests are created as new Test issues by Xray on first import.
+
+## Performance and security as JUnit
+
+These two workstreams report measurements and findings, not pass/fail test cases, so each has a flag that emits JUnit where every NFR / ASVS control / finding is one test case (a failed case = the NFR was missed, or the vulnerability is confirmed).
+
+**Security (WS6)** — run the ASVS + findings checks and write JUnit:
+```bash
+bash security-tests/scripts/verify-asvs.sh --junit security-tests/reports/asvs-junit.xml
+```
+CI does this automatically in `security-baseline.yml` and imports it.
+
+**Performance (WS5)** — add `--junit` when you check a run's NFRs:
+```bash
+node perf-tests/scripts/nfr-check.mjs <results folder> load --junit perf-tests/reports/nfr-junit.xml
+```
+Then import it (CI only runs the smoke script, which has no NFR verdicts, so performance is imported by hand):
+```bash
+bash scripts/import-to-xray.sh "Performance NFRs (load)" "performance,ws5" perf-tests/reports/nfr-junit.xml
+```
 
 ## Import results by hand (no CI)
 

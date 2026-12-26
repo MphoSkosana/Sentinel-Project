@@ -5,8 +5,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const [dir, profile = 'load'] = process.argv.slice(2);
-if (!dir) { console.error('Usage: node scripts/nfr-check.mjs <results folder> [profile]'); process.exit(2); }
+const argv = process.argv.slice(2);
+let junitPath = null;
+const ji = argv.indexOf('--junit');
+if (ji !== -1) { junitPath = argv[ji + 1]; argv.splice(ji, 2); }
+const [dir, profile = 'load'] = argv;
+if (!dir) { console.error('Usage: node scripts/nfr-check.mjs <results folder> [profile] [--junit <path>]'); process.exit(2); }
 
 function parseCsv(text) {
   const rows = []; let row = []; let f = ''; let q = false;
@@ -168,3 +172,24 @@ if (profile === 'smoke') {
 const md = out.join('\n');
 fs.writeFileSync(path.join(dir, 'nfr-summary.md'), md + '\n');
 console.log('\n' + md);
+
+// Optional JUnit output, for importing the NFR verdicts into Xray like the other suites.
+// Each NFR verdict row already rendered in the report becomes one test case; FAIL = NFR not met.
+if (junitPath) {
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const cases = [];
+  for (const line of out) {
+    const m = line.match(/^\|\s*(NFR-\d+[^|]*?)\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|\s*\*\*(PASS|FAIL)\*\*\s*\|/);
+    if (m) cases.push({ name: m[1].trim(), target: m[2].trim(), actual: m[3].trim(), ok: m[4] === 'PASS' });
+  }
+  const fails = cases.filter((c) => !c.ok).length;
+  const body = cases.map((c) =>
+    `    <testcase classname="Performance NFR (${esc(profile)})" name="${esc(c.name)}">` +
+    (c.ok ? '' : `<failure message="target: ${esc(c.target)} | actual: ${esc(c.actual)}">NFR not met</failure>`) +
+    '</testcase>').join('\n');
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<testsuites>\n` +
+    `  <testsuite name="Performance NFRs (${esc(profile)})" tests="${cases.length}" failures="${fails}">\n` +
+    `${body}\n  </testsuite>\n</testsuites>\n`;
+  fs.writeFileSync(junitPath, xml);
+  console.log(`\nJUnit written to ${junitPath} (${cases.length} NFRs, ${fails} failed)`);
+}

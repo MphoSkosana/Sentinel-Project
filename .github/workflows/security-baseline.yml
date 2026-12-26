@@ -14,6 +14,10 @@ jobs:
   zap-baseline:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      XRAY_CLIENT_ID: ${{ secrets.XRAY_CLIENT_ID }}
+      XRAY_CLIENT_SECRET: ${{ secrets.XRAY_CLIENT_SECRET }}
+      XRAY_PROJECT_KEY: ${{ vars.XRAY_PROJECT_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -21,6 +25,20 @@ jobs:
         run: |
           docker run -d --name juice-shop -p 3000:3000 bkimminich/juice-shop:v20.5.0
           timeout 120 bash -c 'until curl -sf http://localhost:3000/rest/admin/application-version; do sleep 2; done'
+
+      - name: ASVS L1 checks + confirmed findings (JUnit for Xray)
+        run: bash security-tests/scripts/verify-asvs.sh --junit security-tests/reports/asvs-junit.xml
+
+      - name: Publish security results to Xray Cloud
+        if: always() && env.XRAY_CLIENT_ID != ''
+        uses: ./.github/actions/xray-import
+        with:
+          results: security-tests/reports/asvs-junit.xml
+          project-key: ${{ env.XRAY_PROJECT_KEY }}
+          summary: Security - ASVS L1 and confirmed findings
+          labels: security,asvs,ci,ws6
+          client-id: ${{ env.XRAY_CLIENT_ID }}
+          client-secret: ${{ env.XRAY_CLIENT_SECRET }}
 
       - name: ZAP baseline scan
         # The scan "fails" (non-zero) when it finds warnings, which is expected for Juice Shop.

@@ -1,29 +1,30 @@
 Target: http://localhost:3000
 
 V2.1.1 Password length >= 12
-  FAIL 1-char password accepted (HTTP 201) — F-07
+  [FAIL] 1-char password accepted (HTTP 201) — F-05
 
 V4.2.1 No IDOR between users
   A->A basket HTTP 200 ; A->B basket HTTP 200
-  FAIL A can read B's basket — F-06
+  [FAIL] A can read B's basket — F-06
 
 V4.1.3 Function-level access control
-  customer GET /api/Users HTTP 200, users returned: 38
-  FAIL customer can list all users — F-05
+  customer GET /api/Users HTTP 200, user records returned: ~31
+  [FAIL] customer can list all users — F-02
 
 V7.4.1 Generic error handling
-  FAIL stack trace / server paths leaked — F-03
-  FAIL internal IP leaked — F-04
+  [FAIL] stack trace / server paths leaked — F-03
+  [FAIL] internal IP leaked — F-04
 
 V14.4.3 Content-Security-Policy header
-  FAIL no CSP header — F-09
+  [FAIL] no CSP header — F-09
 
 Extra confirmed findings
   registered role returned by API: admin
-  FAIL client set role=admin — F-01
-  known email -> {"question":{"id":2,"question":"Mother's
+  [FAIL] client set role=admin — F-01
+  known email   -> {"question":{"id":2,"question":"Mother's maid
   unknown email -> {}
+  [FAIL] security-question reveals which emails exist — F-07
   GET /ftp/acquisitions.md HTTP 200
-  FAIL confidential file downloadable — F-08
+  [FAIL] confidential file downloadable — F-08
 
 Done.

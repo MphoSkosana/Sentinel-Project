@@ -1,5 +1,6 @@
 # Scan working files and tokens must never be committed
 *.tmp
+reports/
 zap/*.log
 zap/*.session*
 zap/*.yaml
